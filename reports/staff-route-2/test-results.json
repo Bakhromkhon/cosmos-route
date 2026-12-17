@@ -1,0 +1,148 @@
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "desktop": true,
+    "migration": true,
+    "offline": true,
+    "audioRange": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "desktop": true,
+    "migration": true,
+    "offline": true,
+    "audioRange": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "update": "v71 → v72",
+    "legacyProgress": true,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "update": "v71 → v72",
+    "legacyProgress": true,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  }
+]

@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'green-route-v71';
+const CACHE_VERSION = 'cosmos-route-v72';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
@@ -8,10 +8,11 @@ const SHELL_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest.json',
-  './css/app.css?v=8',
-  './js/main.js?v=65',
+  './css/app.css?v=72',
+  './js/routes.js?v=72',
+  './js/main.js?v=72',
 
-  './data/route.js?v=1',
+  './data/route.js?v=72',
   './data/route.json',
   './icons/icon.svg',
   './icons/icon-maskable.svg',
@@ -21,6 +22,7 @@ const SHELL_ASSETS = [
   './assets/fonts/manrope-normal-cyrillic.woff2',
   './assets/fonts/manrope-normal-latin.woff2',
   './assets/fonts/inter-normal-cyrillic.woff2',
+  './assets/fonts/inter-normal-latin.woff2',
   './assets/brand/cosmos-color.svg',
   './assets/brand/cosmos-inverse.svg',
   './assets/brand/cosmos-white.svg',
@@ -35,66 +37,103 @@ const IMAGE_SLUGS = [
 
 // Догружается в фоне после установки: не тормозит первый запуск,
 // но офлайн-маршрут и аудио становятся доступны через несколько секунд.
-const DEFERRED_ASSETS = [
+const LEGACY_ASSETS = [
   ...IMAGE_SLUGS.flatMap(slug => [
+    `./assets/images/${slug}.jpg`,
     `./assets/images/${slug}-1000.webp`,
     `./assets/images/${slug}-1400.webp`
   ]),
   ...Array.from({ length: 10 }, (_, i) => `./assets/audio/step-${String(i + 1).padStart(2, '0')}.mp3`)
 ];
 
-async function addAllSafe(cacheName, assets) {
-  const cache = await caches.open(cacheName);
-  await Promise.all(assets.map(async asset => {
-    try { await cache.add(asset); }
-    catch (e) { console.warn('[SW] Failed to cache:', asset, e); }
-  }));
+async function installShell() {
+  // An incomplete shell must never replace a working installed PWA.
+  const cache = await caches.open(SHELL_CACHE);
+  await cache.addAll(SHELL_ASSETS.map(url => new Request(url, { cache: 'reload' })));
 }
 
-// Последовательная фоновая догрузка: не конкурирует с первой загрузкой страницы.
-async function warmUp(cacheName, assets) {
-  const cache = await caches.open(cacheName);
-  for (const asset of assets) {
-    try {
-      if (await cache.match(asset)) continue;
-      const response = await fetch(asset, { cache: 'no-cache' });
-      if (response && response.ok) await cache.put(asset, response.clone());
-    } catch (e) {
-      return; // офлайн: продолжим при следующем запуске
+async function routeAssets() {
+  const shell = await caches.open(SHELL_CACHE);
+  const response = await shell.match('./data/route.json');
+  if (!response) throw new Error('Route catalog unavailable');
+  const catalog = await response.json();
+  const entries = Object.values(catalog.stepLibrary);
+  for (const route of catalog.routes) {
+    for (const entry of route.steps) {
+      if (typeof entry === 'object') entries.push(entry.overrides);
     }
-    await new Promise(resolve => setTimeout(resolve, 90));
   }
+  const assets = [...LEGACY_ASSETS];
+  for (const step of entries) {
+    if (step.image) {
+      const base = step.image.replace(/\.jpg$/i, '');
+      assets.push(step.image, `${base}-1000.webp`, `${base}-1400.webp`);
+    }
+    if (step.audio) assets.push(step.audio);
+  }
+  return [...new Set(assets)];
+}
+
+async function notifyStatus(ready, total, failed) {
+  const clients = await self.clients.matchAll({ includeUncontrolled: true });
+  clients.forEach(client => client.postMessage({ type: 'OFFLINE_STATUS', ready, total, failed }));
+}
+
+async function warmUp(assets) {
+  const cache = await caches.open(SHELL_CACHE);
+  const pending = [...assets];
+  await Promise.all(Array.from({ length: 3 }, async () => {
+    while (pending.length) {
+      const asset = pending.shift();
+      try {
+        if (await cache.match(asset)) continue;
+        const response = await fetch(asset, { cache: 'reload' });
+        if (response.ok && response.status === 200) await cache.put(asset, response);
+      } catch (_) { /* Retry missing resources on the next request or online event. */ }
+    }
+  }));
+  const required = [...SHELL_ASSETS, ...assets];
+  const missing = (await Promise.all(required.map(asset => cache.match(asset))))
+    .filter(response => !response).length;
+  // Keep the previous version's media usable until the new offline set is complete.
+  if (missing === 0) await removeOldCaches();
+  await notifyStatus(missing === 0, required.length, missing);
+}
+
+async function removeOldCaches() {
+  const keys = await caches.keys();
+  await Promise.all(keys
+    .filter(key => /^(green-route-v|cosmos-route-v)/.test(key) && !key.startsWith(CACHE_VERSION))
+    .map(key => caches.delete(key)));
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(addAllSafe(SHELL_CACHE, SHELL_ASSETS));
+  event.waitUntil(installShell());
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    const keys = await caches.keys();
-    await Promise.all(keys
-      .filter(key => !key.startsWith(CACHE_VERSION))
-      .map(key => caches.delete(key))
-    );
     await self.clients.claim();
   })());
 });
 
-let warmUpStarted = false;
+let warmUpPromise = null;
 
 // Догрузка медиа запускается со страницы, когда та простаивает,
 // чтобы не конкурировать с первой загрузкой приложения.
 async function startWarmUp() {
-  if (warmUpStarted) return;
-  warmUpStarted = true;
-  await warmUp(SHELL_CACHE, DEFERRED_ASSETS);
+  if (!warmUpPromise) {
+    warmUpPromise = routeAssets().then(warmUp)
+      .catch(() => notifyStatus(false, 0, 1))
+      .finally(() => { warmUpPromise = null; });
+  }
+  return warmUpPromise;
 }
 
 self.addEventListener('message', (event) => {
   if (!event.data) return;
   if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data.type === 'WARM_UP') startWarmUp();
+  if (event.data.type === 'WARM_UP') event.waitUntil(startWarmUp());
 });
 
 self.addEventListener('fetch', (event) => {
@@ -210,10 +249,10 @@ async function serveAudio(request) {
 
   const bytes = await full.arrayBuffer();
   const size = bytes.byteLength;
-  const start = match[1] ? parseInt(match[1], 10) : 0;
-  const end = match[2] ? Math.min(parseInt(match[2], 10), size - 1) : size - 1;
+  const start = match[1] ? parseInt(match[1], 10) : match[2] ? Math.max(0, size - parseInt(match[2], 10)) : 0;
+  const end = match[1] && match[2] ? Math.min(parseInt(match[2], 10), size - 1) : size - 1;
 
-  if (Number.isNaN(start) || start >= size) {
+  if (Number.isNaN(start) || start >= size || start > end) {
     return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
   }
 
