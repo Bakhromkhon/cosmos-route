@@ -16,6 +16,9 @@ for name in ("test-results.json","update-results.json","layout-results.json",
     value = json.loads((source/name).read_text())
     results.extend(value if isinstance(value,list) else [value])
 catalog = json.loads((root / "data/route.json").read_text())
+public_results = source / "preview-smoke-results.json"
+if public_results.exists():
+    results.extend(item for item in json.loads(public_results.read_text()) if item.get("release") == catalog["releaseId"])
 for image in source.glob("*.png"):
     if image.name.startswith("debug"):
         continue

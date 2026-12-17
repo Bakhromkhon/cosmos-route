@@ -247,5 +247,35 @@
     "retryCompletes": true,
     "staticHostingRedirectOffline": true,
     "passed": true
+  },
+  {
+    "engine": "chromium",
+    "url": "https://pr-1-acceptance-cosmos-route-acceptance.bakhromspb.workers.dev/",
+    "release": "75",
+    "https": true,
+    "offlineReload": true,
+    "manifestStartUrlOffline": true,
+    "all20Hashes": true,
+    "welcomePlayback": true,
+    "visualReport62Figures": true,
+    "audioReport20Players": true,
+    "networkRetry": false,
+    "physicalDevice": false,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "url": "https://pr-1-acceptance-cosmos-route-acceptance.bakhromspb.workers.dev/",
+    "release": "75",
+    "https": true,
+    "offlineReload": true,
+    "manifestStartUrlOffline": true,
+    "all20Hashes": true,
+    "welcomePlayback": true,
+    "visualReport62Figures": true,
+    "audioReport20Players": true,
+    "networkRetry": false,
+    "physicalDevice": false,
+    "passed": true
   }
 ]
