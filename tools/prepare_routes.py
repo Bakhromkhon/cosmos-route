@@ -76,9 +76,9 @@ def build_catalog():
     banquet = common + [row[1] for row in rows[1:]]
     security = copy.deepcopy(library["security"])
     security.update(
-        script="Здравствуйте! Я официант из компании АКМЭ. Приехал на банкетную смену. Место сбора — зал «Грин 5» на втором этаже. Мне нужен ключ от шкафчика.",
+        script="Здравствуйте! Меня зовут [ваше имя]. Я из компании [название вашей компании]. Приехал(а) на банкетную смену. Место сбора — зал «Грин 5» на втором этаже. Выдайте, пожалуйста, ключ от шкафчика.",
         audio="./assets/audio/banquet-security.mp3",
-        narration="Подойдите к охране и представьтесь. Скажите: Здравствуйте! Я официант из компании АКМЭ. Приехал на банкетную смену. Место сбора — зал Грин пять на втором этаже. Мне нужен ключ от шкафчика.")
+        narration="Подойдите к охране и представьтесь. Назовите свою компанию. Сообщите, что приехали на банкетную смену. Место сбора — зал Грин пять на втором этаже. Попросите ключ от шкафчика.")
     # Compatibility payload for already-open v1 clients using network-first JSON.
     return dict(schemaVersion=2, object=old["object"], steps=old["steps"], stepLibrary=library, routes=[
         dict(id="swedish-line", title="Шведская линия", floor=1,

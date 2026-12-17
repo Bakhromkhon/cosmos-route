@@ -3,7 +3,7 @@ const STORAGE_KEYS = {
   checks: "green-route-intro-checks",
   screen: "cosmos-route-current-screen"
 };
-const APP_RELEASE = "73";
+const APP_RELEASE = "74";
 
 let steps = [];
 let routeObject = null;
@@ -158,8 +158,10 @@ function applyRouteObject() {
 }
 
 function showScreen(screenName) {
+  stopGuideVoice();
+  setAudioFeedback("");
   document.body.classList.toggle("guide-active", screenName === "nav");
-  if (screenName !== "nav") { stopGuideVoice(); closeGuideMenu(); closeGuideInfo(); }
+  if (screenName !== "nav") { closeGuideMenu(); closeGuideInfo(); }
   if (screenName === "nav" && installBanner) installBanner.hidden = true;
   introScreen.classList.toggle("is-active", screenName === "intro");
   navScreen.classList.toggle("is-active", screenName === "nav");
@@ -404,6 +406,7 @@ function returnToSelection() {
   closeModal();
   showScreen("selection");
   document.getElementById("selectionTitle").focus({ preventScroll: true });
+  if (guideVoiceEnabled) speakScreenAudio("selection");
 }
 
 function showCompletion() {
@@ -422,12 +425,13 @@ function showCompletion() {
   showScreen("completion");
   document.getElementById("completionTitle").focus({ preventScroll: true });
   triggerFinishFeedback();
+  if (guideVoiceEnabled) speakScreenAudio("completion");
 }
 
 function updateOfflineLabels(status = {}) {
   const localFile = window.location.protocol === "file:";
   const text = localFile ? "Локальный запуск · ресурсы из папки проекта" : offlineReady
-    ? "Оба маршрута и фото сохранены · новая озвучка ожидается"
+    ? "Оба маршрута, фото и аудио Stanislav сохранены · доступны без сети"
     : status.failed ? "Загрузка прервана · подключитесь к сети и повторите"
     : "Сохраняем маршруты, фото и доступные записи…";
   document.querySelectorAll(".intro-footnote, .route-panel__offline").forEach(element => {
@@ -474,10 +478,16 @@ function initRouteSelection() {
       <p id="completionPurpose"></p>
       <p id="completionInstruction"></p>
       <strong>Хорошей смены!</strong>
+      <button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид Stanislav</button>
+      <p class="guide-audio-status" data-audio-feedback role="status" hidden></p>
       <div class="completion-actions"><button type="button" class="route-home-button" data-route-home>Выбрать направление</button>
       <button type="button" class="button button--text" id="backToLandmark">Вернуться к фотографии</button></div>
     </div>`;
   document.querySelector("main").appendChild(completion);
+  const selectionAudio = document.createElement("div");
+  selectionAudio.className = "screen-audio";
+  selectionAudio.innerHTML = '<button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид Stanislav</button><p class="guide-audio-status" data-audio-feedback role="status" hidden></p>';
+  document.querySelector(".selection-heading").appendChild(selectionAudio);
   document.getElementById("backToLandmark").addEventListener("click", () => {
     showScreen("nav");
     renderStep();
@@ -493,6 +503,13 @@ function initRouteSelection() {
     home.textContent = "← Выбрать направление";
     container.prepend(home);
   }
+  const routeAudio = document.createElement("button");
+  routeAudio.type = "button";
+  routeAudio.className = "route-home-button";
+  routeAudio.dataset.guideAudio = "";
+  routeAudio.setAttribute("aria-pressed", "false");
+  routeAudio.textContent = "Включить аудиогид Stanislav";
+  document.querySelector(".route-panel__head").appendChild(routeAudio);
   const homeIcon = document.createElement("button");
   homeIcon.type = "button";
   homeIcon.className = "guide-icon-btn";
@@ -520,7 +537,7 @@ function setNetworkBannerState(isOnline) {
     return;
   }
   networkBannerText.textContent = offlineReady
-    ? "Без сети · оба маршрута и фото сохранены. Новая озвучка ожидается."
+    ? "Без сети · оба маршрута, фото и аудио сохранены."
     : "Нет сети. Полная офлайн-загрузка ещё не подтверждена.";
   networkBanner.hidden = false;
 }
@@ -566,7 +583,7 @@ function requestBackgroundWarmUp() {
     navigator.serviceWorker.ready
       .then(registration => {
         const worker = registration.active || navigator.serviceWorker.controller;
-        if (worker) worker.postMessage({ type: "WARM_UP" });
+        if (worker) worker.postMessage({ type: "WARM_UP", releaseId: APP_RELEASE });
       })
       .catch(() => {});
   };
@@ -589,7 +606,7 @@ async function registerServiceWorker() {
   }
   try {
     navigator.serviceWorker.addEventListener("message", event => {
-      if (event.data?.type === "OFFLINE_STATUS") {
+      if (event.data?.type === "OFFLINE_STATUS" && event.data.releaseId === APP_RELEASE) {
         offlineReady = event.data.ready === true;
         updateOfflineLabels(event.data);
         updateNetworkState();
@@ -733,11 +750,15 @@ function initEventListeners() {
       return;
     }
     if (!navScreen.classList.contains("is-active")) return;
+    if (!imageModal.hidden || !guideInfoSheet.hidden || guideMenu.classList.contains("is-open") ||
+        event.target.closest?.("input, textarea, select, [contenteditable='true']")) return;
     if (event.key === "ArrowRight" && currentStepIndex < steps.length - 1) {
+      event.preventDefault();
       currentStepIndex += 1;
       renderStep();
     }
     if (event.key === "ArrowLeft" && currentStepIndex > 0) {
+      event.preventDefault();
       currentStepIndex -= 1;
       renderStep();
     }
@@ -857,7 +878,7 @@ function showBootError() {
 
 /* ══════════════════════════════════════════════════
    COSMOS GUIDE · мобильно-фото навигация и голосовые подсказки
-   ElevenLabs MP3 озвучка офлайн после загрузки PWA; TTS только запасной вариант.
+   Only supplied Stanislav MP3. Never synthesize or substitute a browser voice.
    ══════════════════════════════════════════════════ */
 let guideVoiceEnabled = false;
 let guideSpeechSequence = 0;
@@ -918,50 +939,70 @@ function openGuideInfo() {
 function stopGuideVoice() {
   guideSpeechSequence++;
   guideAudioPlayer.onerror = null;
+  guideAudioPlayer.onended = null;
   guideAudioPlayer.pause();
   try { guideAudioPlayer.currentTime = 0; } catch (_) { /* no media loaded yet */ }
-  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  guideAudioPlayer.removeAttribute("src");
+  guideAudioPlayer.load();
 }
 function setGuideAudioState() {
   guideAudioButton.classList.toggle('is-on', guideVoiceEnabled);
   guideAudioButton.setAttribute('aria-pressed', String(guideVoiceEnabled));
   guideAudioButton.setAttribute('aria-label', guideVoiceEnabled ? 'Выключить голосовые подсказки' : 'Включить голосовые подсказки');
   guideAudioButton.title = guideVoiceEnabled ? 'Аудиогид включён' : 'Включить аудиогид';
+  document.querySelectorAll("[data-guide-audio]").forEach(button => {
+    button.setAttribute("aria-pressed", String(guideVoiceEnabled));
+    button.textContent = guideVoiceEnabled ? "Выключить аудиогид Stanislav" : "Включить аудиогид Stanislav";
+  });
 }
 function setAudioFeedback(text) {
-  const status = document.getElementById("guideAudioStatus");
-  if (status) { status.textContent = text; status.hidden = !text; }
+  document.querySelectorAll("#guideAudioStatus, [data-audio-feedback]").forEach(status => {
+    status.textContent = text; status.hidden = !text;
+  });
 }
 function speakGuideStep() {
+  playGuideTracks([steps[currentStepIndex]?.audio]);
+}
+function speakScreenAudio(screenName, includeWelcome = false) {
+  const audio = routeCatalog.screenAudio || {};
+  const files = screenName === "selection"
+    ? [...(includeWelcome ? [audio.welcome] : []), audio["choose-direction"]]
+    : activeRouteId === "banquet-green-5" ? [audio["complete-green-five"]] : [];
+  playGuideTracks(files);
+}
+function playGuideTracks(files) {
   stopGuideVoice();
-  if (!guideVoiceEnabled || !steps.length) return;
+  setAudioFeedback("");
+  if (!guideVoiceEnabled || document.visibilityState === "hidden") return;
+  const tracks = files.filter(Boolean);
+  if (!tracks.length) return;
   const sequence = guideSpeechSequence;
-  const audioPath = steps[currentStepIndex].audio;
-  if (!audioPath) {
-    setAudioFeedback("Озвучка этого шага ожидается от владельца.");
-    guideAudioButton.title = "Запись пока недоступна · используйте текст";
-    return;
+  function play(index) {
+    if (sequence !== guideSpeechSequence || !guideVoiceEnabled || document.visibilityState === "hidden") return;
+    guideAudioPlayer.onerror = () => {
+      if (sequence === guideSpeechSequence) setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
+    };
+    guideAudioPlayer.onended = () => {
+      if (index + 1 < tracks.length) play(index + 1);
+    };
+    guideAudioPlayer.src = tracks[index];
+    guideAudioPlayer.load();
+    const playPromise = guideAudioPlayer.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(error => {
+        if (sequence !== guideSpeechSequence || error?.name === 'AbortError') return;
+        if (error?.name === 'NotAllowedError') {
+          stopGuideVoice();
+          guideVoiceEnabled = false;
+          setGuideAudioState();
+          setAudioFeedback("Нажмите «Включить аудиогид» для запуска записи.");
+          return;
+        }
+        setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
+      });
+    }
   }
-  guideAudioPlayer.onerror = () => {
-    if (sequence !== guideSpeechSequence) return;
-    setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
-  };
-  guideAudioPlayer.src = audioPath;
-  guideAudioPlayer.load();
-  const playPromise = guideAudioPlayer.play();
-  if (playPromise && typeof playPromise.catch === 'function') {
-    playPromise.catch(error => {
-      if (sequence !== guideSpeechSequence || error?.name === 'AbortError') return;
-      if (error?.name === 'NotAllowedError') {
-        console.info('[guide] Для воспроизведения нужен пользовательский жест.');
-        guideVoiceEnabled = false;
-        setGuideAudioState();
-        guideAudioButton.title = 'Нажмите ещё раз для запуска аудио';
-        return;
-      }
-      setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
-    });
-  }
+  play(0);
 }
 function updateGuideUI(step) {
   if (!step || !steps.length) return;
@@ -983,7 +1024,18 @@ function initGuideControls() {
     if (guideVoiceEnabled) speakGuideStep();
     else stopGuideVoice();
   });
+  document.querySelectorAll("[data-guide-audio]").forEach(button => button.addEventListener("click", () => {
+    guideVoiceEnabled = !guideVoiceEnabled;
+    setGuideAudioState();
+    if (!guideVoiceEnabled) { stopGuideVoice(); setAudioFeedback(""); return; }
+    if (navScreen.classList.contains("is-active")) { speakGuideStep(); return; }
+    const screenName = document.getElementById("selectionScreen").classList.contains("is-active") ? "selection" : "completion";
+    speakScreenAudio(screenName, screenName === "selection");
+  }));
   window.addEventListener('pagehide', stopGuideVoice);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === "hidden") stopGuideVoice();
+  });
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;
     if (!guideInfoSheet.hidden) { event.stopPropagation(); closeGuideInfo(); guideMoreButton.focus(); }

@@ -1,13 +1,13 @@
 // Release-pinned shell. Updating the server never mutates an installed generation.
-const RELEASE_ID = '73';
+const RELEASE_ID = '74';
 const CACHE_VERSION = `cosmos-route-v${RELEASE_ID}`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const SHELL_ASSETS = [
   './', './index.html', './manifest.webmanifest.json',
-  './css/app.css?v=73', './js/routes.js?v=73', './js/main.js?v=73',
-  './data/route.js?v=73', './data/route.json',
+  './css/app.css?v=74', './js/routes.js?v=74', './js/main.js?v=74',
+  './data/route.js?v=74', './data/route.json',
   './icons/icon.svg', './icons/icon-maskable.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/manrope-normal-cyrillic.woff2',
@@ -38,14 +38,14 @@ async function routeAssets() {
   for (const route of catalog.routes) {
     for (const entry of route.steps) if (typeof entry === 'object') entries.push(entry.overrides);
   }
-  const assets = [];
+  const assets = Object.values(catalog.screenAudio || {});
   for (const step of entries) {
     if (step.image) {
       const base = step.image.replace(/\.jpg$/i, '');
       assets.push(step.image, `${base}-1000.webp`, `${base}-1400.webp`);
     }
     if (step.detailImage) assets.push(step.detailImage);
-    // Pending owner's recordings are deliberately not fetched or synthesized.
+    // Only owner-provided recordings; no speech synthesis.
     if (step.audio) assets.push(step.audio);
   }
   return [...new Set(assets)];
@@ -54,7 +54,7 @@ async function notifyStatus(ready, total, failed) {
   const clients = await self.clients.matchAll({ includeUncontrolled: true });
   clients.forEach(client => client.postMessage({
     type: 'OFFLINE_STATUS', ready, total, failed, releaseId: RELEASE_ID,
-    audioStatus: 'awaiting-owner'
+    audioStatus: 'stanislav-ready'
   }));
 }
 function generation(key) {
@@ -62,6 +62,8 @@ function generation(key) {
   return match ? Number(match[1]) : null;
 }
 async function removeOldCaches() {
+  // An old, already-open tab can still need its own immutable audio URLs offline.
+  if ((await self.clients.matchAll({ includeUncontrolled: true })).length > 1) return;
   const keys = await caches.keys();
   // NEVER remove a future/waiting generation or an unrelated application's cache.
   await Promise.all(keys.filter(key => {
@@ -100,7 +102,10 @@ self.addEventListener('install', event => event.waitUntil(installShell()));
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
 self.addEventListener('message', event => {
   if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
-  if (event.data?.type === 'WARM_UP') event.waitUntil(startWarmUp());
+  // An old single surviving tab must not warm/clean the new generation.
+  if (event.data?.type === 'WARM_UP' && event.data.releaseId === RELEASE_ID) {
+    event.waitUntil(startWarmUp());
+  }
 });
 async function currentMatch(request) {
   for (const name of [SHELL_CACHE, IMAGE_CACHE, MEDIA_CACHE]) {

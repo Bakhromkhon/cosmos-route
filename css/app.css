@@ -1337,6 +1337,9 @@ body.is-ready .app { animation: app-in .55s var(--ease-out) .07s both; }
   .route-home-button { transition: none; }
 }
 .offline-status { text-align: center; color: var(--ink-soft); font-size: .73rem; }
+.screen-audio { margin-top: 12px; }
+.screen-audio-button { font-size: .78rem; min-height: 44px; padding: 8px 0; }
+.screen-audio .guide-audio-status { margin-top: 4px; }
 .guide-audio-status { margin: 4px 0; color: #80652f; font-size: .75rem; line-height: 1.4; }
 body.guide-active .guide-audio-status { color: #eac98f; flex-shrink: 0; }
 .landmark-detail {

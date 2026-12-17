@@ -118,8 +118,8 @@ async function noOverflow(page, label) {
     await page.waitForFunction(() => guideAudioPlayer.readyState >= 2);
     assert((await page.evaluate(() => guideAudioPlayer.src)).includes("step-01.mp3"));
     await page.evaluate(() => { currentStepIndex=2; renderStep(); });
-    assert(await page.evaluate(() => guideAudioPlayer.paused));
-    assert((await page.locator("#guideAudioStatus").textContent()).includes("ожидается"));
+    await page.waitForFunction(() => guideAudioPlayer.readyState >= 2 && guideAudioPlayer.src.endsWith("/banquet-security.mp3"));
+    assert.equal(await page.locator("#guideAudioStatus").isHidden(),true);
     await page.evaluate(() => { guideVoiceEnabled=false; stopGuideVoice(); });
     await page.waitForFunction(() => offlineReady, null, {timeout:60000});
     await context.setOffline(true);
@@ -130,11 +130,10 @@ async function noOverflow(page, label) {
       await page.evaluate(i => { currentStepIndex=i; renderStep(); },i);
       await photo(page);
       const code = await page.evaluate(async () => {
-        if (!steps[currentStepIndex].audio) return null;
         const res = await fetch(steps[currentStepIndex].audio, {headers:{Range:"bytes=0-127"}});
         return [res.status,(await res.arrayBuffer()).byteLength];
       });
-      if (code) assert.deepEqual(code,[206,128]);
+      assert.deepEqual(code,[206,128]);
       if ([12,18].includes(i)) {
         await page.locator("#landmarkDetailButton").click();
         assert(await page.locator("#imageModal").isVisible());
@@ -147,8 +146,7 @@ async function noOverflow(page, label) {
     for (let i=0;i<11;i++) {
       await page.evaluate(i => { currentStepIndex=i; renderStep(); },i);
       await photo(page);
-      assert.equal(await page.evaluate(async () => steps[currentStepIndex].audio
-        ? (await fetch(steps[currentStepIndex].audio)).status : "pending"), [3,4].includes(i) ? "pending" : 200);
+      assert.equal(await page.evaluate(async () => (await fetch(steps[currentStepIndex].audio)).status),200);
     }
     results.push({engine:engine.name(),desktop:true,migration:true,offline:true,audioRange:true,passed:true});
     await browser.close();

@@ -1,0 +1,550 @@
+{
+  "release": "74",
+  "voice": "Stanislav (owner attribution)",
+  "source": "owner-provided ElevenLabs",
+  "supplied": 20,
+  "integrated": 20,
+  "unchangedCopies": true,
+  "bundle": "9c4a3f2d2c18efaa",
+  "method": "FFmpeg full decode / ebur128 / silence detection; local GigaAM ASR, no audio upload.",
+  "lufsRange": [
+    -24.5,
+    -20.6
+  ],
+  "maxTruePeak": -3.2,
+  "subjectiveListening": false,
+  "physicalPhones": false,
+  "preservedOriginals": [
+    "assets/audio/step-01.mp3",
+    "assets/audio/step-02.mp3",
+    "assets/audio/step-04.mp3",
+    "assets/audio/step-05.mp3",
+    "assets/audio/step-06.mp3",
+    "assets/audio/step-07.mp3",
+    "assets/audio/step-08.mp3",
+    "assets/audio/step-09.mp3",
+    "assets/audio/step-10.mp3"
+  ],
+  "records": [
+    {
+      "file": "welcome.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/welcome.mp3",
+      "sha256": "9ff225d819bf687f2d096c6bcb15e01b5f5bf0cf15f9fbd45ca80eb7971d7903",
+      "seconds": 4.92263,
+      "lufs": -22.1,
+      "truePeak": -5.7,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Cosmos навигация для сотрудников, спокойно, ты на месте."
+        }
+      ],
+      "uses": [
+        {
+          "route": "both",
+          "routeName": "Оба маршрута",
+          "step": "До выбора",
+          "stepTitle": "Приветствие"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "choose-direction.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/choose-direction.mp3",
+      "sha256": "6e000ad0fd2501b857fc60e006bf177ac3ec631332f89d40a2977964464d1e7d",
+      "seconds": 12.074376,
+      "lufs": -24.1,
+      "truePeak": -5.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Выбери, куда направляешься сегодня: Шведская линия, ресторан на первом этаже, Банкет место сбора официантов в зале Gren 5 на втором этаже."
+        }
+      ],
+      "uses": [
+        {
+          "route": "both",
+          "routeName": "Оба маршрута",
+          "step": "Выбор",
+          "stepTitle": "Выбор направления"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "step-03.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/step-03.mp3",
+      "sha256": "8b87fbf279022a355e7c8d16b0b14d027981c7ec796ea739cfb67f82183227ac",
+      "seconds": 12.445896,
+      "lufs": -22.8,
+      "truePeak": -5.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Подойдите к охране и представьтесь: назовите компанию, от которой вы приехали и сообщите, что вы на смену в ресторан шведская линия Попросите ключ от шкафчика."
+        },
+        {
+          "model": "gigaam-v3-e2e-ctc",
+          "text": "Подойдите к охране и представьтесь. Назовите компанию, от которой вы приехали, и сообщите, что вы на смену в ресторан. Шведская линия. Попросите ключ от шкафчика."
+        }
+      ],
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 3,
+          "stepTitle": "Охрана"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "banquet-security.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/banquet-security.mp3",
+      "sha256": "745f4ecd1c73aa3720daf4aa9d28d6c1e39be84d6f93a9483176c0e2f8f58def",
+      "seconds": 16.021769,
+      "lufs": -22.8,
+      "truePeak": -4.7,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Подойдите к охране и представьтесь: назовите компанию, от которой вы приехали и сообщите, что вы на банкетную смену, место сбора — зал Green 5 на 2-м этаже, попросите ключ от шкафчика."
+        },
+        {
+          "model": "gigaam-v3-e2e-ctc",
+          "text": "Подойдите к охране и представьтесь. Назовите компанию, от которой вы приехали, и сообщите, что вы на банкетную смену. Место сбора: Зал Гринн 5 на втором этаже. Попросите ключ от шкафчика."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 3,
+          "stepTitle": "Охрана"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "valuables.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/valuables.mp3",
+      "sha256": "55fc416a62c0799638805cd927ce91589688d3a06c9f31dc05ae8e88236d2a37",
+      "seconds": 10.541859,
+      "lufs": -22.7,
+      "truePeak": -5.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "После регистрации у охраны оставьте ценные личные вещи в оранжевых камерах хранения, верхнюю одежду оставьте в шкафчиках внизу."
+        }
+      ],
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 4,
+          "stepTitle": "Камеры хранения"
+        },
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 4,
+          "stepTitle": "Камеры хранения"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "lockers.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/lockers.mp3",
+      "sha256": "70c0e8d0a3d3a0ddf2471d0026086e41dceab731663d04e9a8dd663db8985032",
+      "seconds": 9.009342,
+      "lufs": -22.1,
+      "truePeak": -5.7,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Найдите свой шкафчик внизу, оставьте здесь верхнюю одежду ценные вещи храните в оранжевых камерах хранения."
+        }
+      ],
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 5,
+          "stepTitle": "Шкафчик"
+        },
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 5,
+          "stepTitle": "Шкафчик"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "return-hall.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/return-hall.mp3",
+      "sha256": "1e8fc0bd69d0d917bfa6825ff067eda4996f56b5010b9507d1386dbba8029362",
+      "seconds": 5.619229,
+      "lufs": -21.4,
+      "truePeak": -5.6,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "После переодевания вернитесь в холл и направляйтесь прямо к зелёному коридору."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 7,
+          "stepTitle": "Возвращение в холл"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "green-entry.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/green-entry.mp3",
+      "sha256": "b8ebefde458d1cc1543c040cf447db267fb83c7d78fe34e6b3bc3b6afd6ed719",
+      "seconds": 5.24771,
+      "lufs": -20.6,
+      "truePeak": -3.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Пройдите через открытые двери, первая дверь справа ведёт в лифтовый холл."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 8,
+          "stepTitle": "Вход в зелёный коридор"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "banquet-corridor.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/banquet-corridor.mp3",
+      "sha256": "d99e25d9d50d29878f9966fb5fe32a6c237152267dfca63180db277c767bbae9",
+      "seconds": 6.687347,
+      "lufs": -20.8,
+      "truePeak": -3.9,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Продолжайте движение прямо до первой двери справа, не нужно проходить весь зелёный коридор."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 9,
+          "stepTitle": "Зелёный коридор"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "right-to-lifts.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/right-to-lifts.mp3",
+      "sha256": "519427cc4be43e2cc17552dfb0e3cd2f77463c307af555ad3221857d534436e8",
+      "seconds": 3.947392,
+      "lufs": -22.7,
+      "truePeak": -5.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Войдите в первую дверь справа — это лифтовой холл."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 10,
+          "stepTitle": "Поворот направо"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "lift-hall.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/lift-hall.mp3",
+      "sha256": "4d9d9ce5f38abc931f1b102d0658bda0f7ba1d58cc224cb9982fe95d76a222d1",
+      "seconds": 1.578957,
+      "lufs": -21.5,
+      "truePeak": -6.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Пройдите к лифтам."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 11,
+          "stepTitle": "Лифтовой холл"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "three-lifts.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/three-lifts.mp3",
+      "sha256": "d6111cde10d27401938a08d7c65455c417bd78f944574b9a6ef8bdae3a9df31d",
+      "seconds": 3.575873,
+      "lufs": -24.5,
+      "truePeak": -7.2,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Перед вами 3 лифта, нажмите кнопку вызова лифта."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 12,
+          "stepTitle": "Три лифта"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "floor-two.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/floor-two.mp3",
+      "sha256": "7d59e83f679302f3800c4357789f3c83b44c07ed8ab58d430057b303aab207f9",
+      "seconds": 3.900952,
+      "lufs": -22.0,
+      "truePeak": -5.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Войдите в лифт, нажмите кнопку 2ого этажа 2."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 13,
+          "stepTitle": "Второй этаж"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "exit-two.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/exit-two.mp3",
+      "sha256": "0925611f6d8f2624877e87140f61faee23960292ec574af30e3601a7601891cf",
+      "seconds": 3.761633,
+      "lufs": -22.5,
+      "truePeak": -7.5,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Выйдите из лифта и пройдите через открытую дверь в коридор."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 14,
+          "stepTitle": "Выход на втором этаже"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "blue-corridor.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/blue-corridor.mp3",
+      "sha256": "6683ac38e39157cc088b44262510ca9472c55df4cd49e6ceeb190384c7c511a9",
+      "seconds": 4.365351,
+      "lufs": -20.8,
+      "truePeak": -4.6,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Продолжайте движение по коридору с синим ковролином до развилки."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 15,
+          "stepTitle": "Коридор второго этажа"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "right-on-two.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/right-on-two.mp3",
+      "sha256": "5513de9a50c280c056966036c090ca5cdfcc78d5dec86b3e43c0e78b08821a2e",
+      "seconds": 2.275556,
+      "lufs": -21.6,
+      "truePeak": -5.7,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "На развилке поверните направо."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 16,
+          "stepTitle": "Поворот направо"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "straight-on-two.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/straight-on-two.mp3",
+      "sha256": "43e97b5a0fc1b57a193cc3c3e1384aa89cb8bcc4e652fe16018d3501a032cd63",
+      "seconds": 3.808073,
+      "lufs": -22.0,
+      "truePeak": -5.7,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "После поворота продолжайте движение прямо по коридору."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 17,
+          "stepTitle": "Движение прямо"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "approach-green.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/approach-green.mp3",
+      "sha256": "6a37eeb02b23379520cf52934b4c6ca4e1eee8b9b553b64dc54d8c93d7a1fc06",
+      "seconds": 5.433469,
+      "lufs": -21.6,
+      "truePeak": -4.6,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Продолжайте движение, слева найдите зал с зелёной отметкой №омером 5."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 18,
+          "stepTitle": "Подход к залу"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "green-five.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/green-five.mp3",
+      "sha256": "9cba6b93d05af849948cdfe69bfbbbb8c80699b7d72adb44a62aeb18f31c921e",
+      "seconds": 14.071293,
+      "lufs": -23.9,
+      "truePeak": -5.0,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Вы прибыли к залу Green 5 — это постоянное место сбора официантов перед банкетами, ожидайте здесь информация о дальнейшем маршруте будет размещена на навигационной стойке."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 19,
+          "stepTitle": "GREEN 5"
+        }
+      ],
+      "decode": "PASS"
+    },
+    {
+      "file": "complete-green-five.mp3",
+      "url": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/complete-green-five.mp3",
+      "sha256": "e1db38c3bca65c5b7371196446279e0ea521c6c93a108320dc4f5644f8a6911d",
+      "seconds": 13.514014,
+      "lufs": -22.0,
+      "truePeak": -5.3,
+      "sampleRate": 44100,
+      "channels": 1,
+      "transcripts": [
+        {
+          "model": "gigaam-v4-e2e-ctc",
+          "text": "Ты на месте. Green 5, зал на 2-м этаже, место сбора официантов, ожидай здесь. дальнейший маршрут указан на навигационной стойке, хорошей смены."
+        }
+      ],
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": "Финал после 19",
+          "stepTitle": "Завершение GREEN 5"
+        }
+      ],
+      "decode": "PASS"
+    }
+  ]
+}

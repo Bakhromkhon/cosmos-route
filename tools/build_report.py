@@ -11,7 +11,8 @@ destination = root / "reports/staff-route-2"
 destination.mkdir(parents=True, exist_ok=True)
 results = []
 for name in ("test-results.json","update-results.json","layout-results.json",
-             "cache-safety-results.json","comparison-results.json"):
+             "cache-safety-results.json","comparison-results.json","audio-results.json",
+             "preview-update-results.json","audio-cache-failure-results.json"):
     value = json.loads((source/name).read_text())
     results.extend(value if isinstance(value,list) else [value])
 catalog = json.loads((root / "data/route.json").read_text())
@@ -37,28 +38,30 @@ figcaption{padding:12px 4px 4px;font-weight:600}a{color:#006068}.status,blockquo
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pair figure{padding:6px}.pair figcaption{font-size:13px}
 .comparison{margin:24px 0;max-width:850px}audio{display:block;max-width:100%;margin:12px 0}.photo{margin:22px 0;max-width:900px}
 code{overflow-wrap:anywhere}.eyebrow{letter-spacing:.15em;font-size:12px;color:#006068}li{margin:5px 0}
-</style><main><p class="eyebrow">COSMOS · STAFF ROUTE 2.0 · v73</p>
+</style><main><p class="eyebrow">COSMOS · STAFF ROUTE 2.0 · v74</p>
 <h1>Финальная приёмка.<br>Рабочий сайт не изменён.</h1>
-<div class="status">Это временный предпросмотр PR №1. Новую озвучку готовит владелец.
-<strong>17 обязательных записей ожидаются.</strong> Milena и автоматический TTS не используются.
+<div class="status">Это временный предпросмотр PR №1.
+<strong>Все 20 MP3 Stanislav предоставлены владельцем и интегрированы.</strong> Milena и автоматический TTS не используются.
 Реальных мобильных устройств в выполненных проверках: <strong>0</strong>.</div>
-<p><a href="../../">Открыть тестовую навигацию</a> · <a href="../../docs/NARRATION_SCRIPT.html">Тексты для озвучивания</a> ·
-<a href="../../docs/NARRATION_SCRIPT.csv" download>CSV для диктора</a></p>
+<p><a href="../../">Открыть тестовую навигацию</a> · <a href="audio.html">Все 20 записей: прослушивание и измерения</a> ·
+<a href="../../docs/NARRATION_SCRIPT.html">Привязка записей к шагам</a></p>
 <p><a href="../../docs/ACCEPTANCE_AUDIT.md">Независимый аудит</a> · <a href="../../docs/DEVICE_ACCEPTANCE.md">Приёмка на телефонах</a> ·
 <a href="../../docs/RELEASE_AND_ROLLBACK.md">План выпуска и отката</a></p>
 <section><h2>Проверено</h2><ul><li>Chromium/WebKit: 320, 375, 390, 430 px, короткий экран, landscape и desktop.</li>
-<li>Оба маршрута, фото/увеличения офлайн после подтверждённой загрузки, Range сохранённых MP3.</li>
+<li>Оба маршрута, фото/увеличения и все MP3 офлайн после подтверждённой загрузки, SHA-256 и Range двадцати файлов.</li>
 <li>Изоляция прогресса, миграция, просмотр фото без потери завершённости, отсутствие ошибок консоли и горизонтального переполнения.</li>
-<li>v71 → v73; активная оболочка не меняется при смене сервера; ожидающее поколение не удаляется;
+<li>v71 → v74 и v73 → v74 с устаревшей записью охраны; активная оболочка не меняется при смене сервера; ожидающее поколение не удаляется;
 ошибка установки не заменяет активную версию; несколько вкладок, активация офлайн, forward rollback.</li>
 <li>Повороты и цели указателей проверены по всем 14 кадрам, без утверждения физической проходимости.</li></ul>
 <p><a href="test-results.json">Машиночитаемые результаты</a>. <strong>Не проверено на реальных телефонах:</strong>
-Safari/iPhone, Chrome/Android, аппаратная установка PWA, ограничения ОС и новые пользовательские аудиофайлы.
+Safari/iPhone, Chrome/Android, аппаратная установка PWA, ограничения ОС и субъективная оценка речи.
 Не выполнен проход по отелю.</p></section>
-<section><h2>Исходный голос — ориентир для диктора</h2>
-<p>По последнему указанию владельца новые сравнительные синтезы не создавались.
-Ниже — неизменённые записи Stanislav, не новые образцы. Оценку тембра/интонации выполняет владелец при прослушивании.
-Для единого голоса новые тексты следует записать тем же диктором.</p>"""
+<section><h2>Единый аудиогид Stanislav</h2>
+<p>Все20 MP3 полностью декодируются без ошибок. Громкость −24,5…−20,6 LUFS, максимальный true peak −3,2 dBTP:
+без перегрузки. Файлы не перекодировались, SHA-256 совпадает с исходниками.
+Две записи охраны проверены локальным ASR: конкретные компании отсутствуют.
+Ниже — сохранённые записи фасада/лифта и новая универсальная запись охраны.
+<a href="audio.html">Все записи и отчёт качества</a>. Прослушивание человеком не подменяется ASR.</p>"""
 for num,label in [(1,"Фасад"),(3,"Охрана: ресторан"),(8,"Лифт: первый этаж")]:
     page += f'<p>{label} · step-{num:02}.mp3</p><audio controls preload="none" src="../../assets/audio/step-{num:02}.mp3"></audio>'
 page += "</section><section>"+heading("До / после · старт")

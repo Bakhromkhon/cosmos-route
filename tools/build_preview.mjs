@@ -5,6 +5,9 @@ import {fileURLToPath, pathToFileURL} from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const target = path.join(root, "tmp/acceptance-preview");
 const assets = path.join(target,"public");
+// This exact generated staging folder is owned by this script; never keep deleted
+// recordings/documents from a previous preview build.
+await fs.rm(assets,{recursive:true,force:true});
 await fs.mkdir(assets,{recursive:true});
 for (const item of ["index.html","css","js","data","sw.js","manifest.webmanifest.json","assets","icons","reports","docs"]) {
   await fs.cp(path.join(root,item),path.join(assets,item),{recursive:true});
