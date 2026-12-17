@@ -65,7 +65,7 @@
   },
   {
     "engine": "chromium",
-    "update": "v71 → v74",
+    "update": "v71 → v75",
     "legacyProgress": true,
     "staleSecurityCacheExcluded": true,
     "ownerAudioHashes": 20,
@@ -75,7 +75,7 @@
   },
   {
     "engine": "webkit",
-    "update": "v71 → v74",
+    "update": "v71 → v75",
     "legacyProgress": true,
     "staleSecurityCacheExcluded": true,
     "ownerAudioHashes": 20,
@@ -182,7 +182,7 @@
   },
   {
     "engine": "chromium",
-    "release": "74",
+    "release": "75",
     "ownerFiles": 20,
     "autoplaySilent": true,
     "welcomePlaylist": true,
@@ -199,7 +199,7 @@
   },
   {
     "engine": "webkit",
-    "release": "74",
+    "release": "75",
     "ownerFiles": 20,
     "autoplaySilent": true,
     "welcomePlaylist": true,
@@ -216,7 +216,7 @@
   },
   {
     "engine": "chromium",
-    "update": "v73 → v74",
+    "update": "v73 → v75",
     "legacyProgress": true,
     "staleSecurityCacheExcluded": true,
     "ownerAudioHashes": 20,
@@ -226,7 +226,7 @@
   },
   {
     "engine": "webkit",
-    "update": "v73 → v74",
+    "update": "v73 → v75",
     "legacyProgress": true,
     "staleSecurityCacheExcluded": true,
     "ownerAudioHashes": 20,
@@ -238,12 +238,14 @@
     "engine": "chromium",
     "missingSpecialAudioBlocksReady": true,
     "retryCompletes": true,
+    "staticHostingRedirectOffline": true,
     "passed": true
   },
   {
     "engine": "webkit",
     "missingSpecialAudioBlocksReady": true,
     "retryCompletes": true,
+    "staticHostingRedirectOffline": true,
     "passed": true
   }
 ]

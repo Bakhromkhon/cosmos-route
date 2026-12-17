@@ -63,7 +63,8 @@ Safari/iPhone, Chrome/Android, аппаратная установка PWA, ог
 Ниже — сохранённые записи фасада/лифта и новая универсальная запись охраны.
 <a href="audio.html">Все записи и отчёт качества</a>. Прослушивание человеком не подменяется ASR.</p>"""
 for num,label in [(1,"Фасад"),(3,"Охрана: ресторан"),(8,"Лифт: первый этаж")]:
-    page += f'<p>{label} · step-{num:02}.mp3</p><audio controls preload="none" src="../../assets/audio/step-{num:02}.mp3"></audio>'
+    audio = catalog["stepLibrary"]["security"]["audio"] if num == 3 else f"./assets/audio/step-{num:02}.mp3"
+    page += f'<p>{label} · step-{num:02}.mp3</p><audio controls preload="none" src="../../{audio.removeprefix("./")}"></audio>'
 page += "</section><section>"+heading("До / после · старт")
 page += '<div class="pair">'+figure("old-start","До: готовность и один маршрут")+figure("start-390","После: выбор двух направлений")+"</div></section>"
 page += "<section>"+heading("Подготовка и завершение обоих маршрутов")
@@ -102,5 +103,6 @@ page += "<p>Зелёная эвакуационная стрелка на 5373 �
 page += "<section>"+heading("Финальная анимация")
 page += grid([("completion-motion","Печать успеха · движение"),("completion-settled","После завершения")])
 page += "<p>Анимация печати 900 мс; reduced-motion её отключает. Светлые старт/финал и общий тёмный фото-маршрут используют одну бирюзово-золотую систему.</p></section></main></html>"
+page = page.replace("v74", "v" + catalog["releaseId"])
 (destination/"index.html").write_text(page)
 print(destination/"index.html")

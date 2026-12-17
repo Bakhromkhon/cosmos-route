@@ -1,13 +1,13 @@
 // Release-pinned shell. Updating the server never mutates an installed generation.
-const RELEASE_ID = '74';
+const RELEASE_ID = '75';
 const CACHE_VERSION = `cosmos-route-v${RELEASE_ID}`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const SHELL_ASSETS = [
   './', './index.html', './manifest.webmanifest.json',
-  './css/app.css?v=74', './js/routes.js?v=74', './js/main.js?v=74',
-  './data/route.js?v=74', './data/route.json',
+  './css/app.css?v=75', './js/routes.js?v=75', './js/main.js?v=75',
+  './data/route.js?v=75', './data/route.json',
   './icons/icon.svg', './icons/icon-maskable.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/manrope-normal-cyrillic.woff2',
@@ -131,7 +131,19 @@ function offline() {
 async function pinnedShell(request) {
   const shell = await caches.open(SHELL_CACHE);
   const key = appURLs.has(request.url.split('#')[0]) ? absolute('./index.html') : request.url;
-  return (await shell.match(key)) || offline();
+  const cached = await shell.match(key);
+  if (!cached) return offline();
+  // Static hosting redirects /index.html to /. A cached redirected Response
+  // cannot always satisfy an offline navigation (Chromium ERR_FAILED).
+  // Return the same decoded HTML bytes as a non-redirected synthetic response.
+  if (appURLs.has(key)) {
+    const headers = new Headers(cached.headers);
+    headers.delete('Content-Encoding');
+    headers.delete('Content-Length');
+    headers.delete('Transfer-Encoding');
+    return new Response(await cached.arrayBuffer(), { status: 200, headers });
+  }
+  return cached;
 }
 async function media(request, cacheName) {
   const current = await currentMatch(request);

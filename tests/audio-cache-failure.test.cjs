@@ -7,6 +7,9 @@ const root=path.resolve(__dirname,"..");
 let missing=true;
 const server=http.createServer((request,response)=>{
   const file=decodeURIComponent(new URL(request.url,"http://localhost").pathname).slice(1)||"index.html";
+  if(request.url.split("?")[0]==="/index.html"){
+    response.writeHead(308,{Location:"/"}).end();return;
+  }
   if(file.includes("..")||(missing&&file.endsWith("/welcome.mp3"))){response.writeHead(404).end();return;}
   try{
     const bytes=fs.readFileSync(path.join(root,file));
@@ -30,7 +33,13 @@ const results=[];
     await page.locator("#offlineRetry").click();
     await page.waitForFunction(()=>offlineReady,null,{timeout:60000});
     assert((await page.locator("#offlineStatus").textContent()).includes("аудио Stanislav"));
-    results.push({engine:engine.name(),missingSpecialAudioBlocksReady:true,retryCompletes:true,passed:true});
+    await page.context().setOffline(true);
+    await page.reload();
+    await page.waitForFunction(()=>document.body.classList.contains("is-ready"));
+    await page.locator("#cosmosSplash").waitFor({state:"hidden"});
+    assert(await page.locator("#selectionScreen").isVisible());
+    results.push({engine:engine.name(),missingSpecialAudioBlocksReady:true,retryCompletes:true,
+      staticHostingRedirectOffline:true,passed:true});
     await browser.close();
   }
   fs.writeFileSync("output/staff-route-2/audio-cache-failure-results.json",JSON.stringify(results,null,2));

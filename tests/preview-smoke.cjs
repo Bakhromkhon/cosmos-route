@@ -9,6 +9,7 @@ if(!url.includes("cosmos-route-acceptance"))throw new Error("Refusing non-previe
 const results=[];
 (async()=>{
   for(const engine of [chromium,webkit]){
+    console.log("Checking HTTPS preview:",engine.name());
     const executablePath=engine===chromium?process.env.CHROMIUM_PATH:process.env.WEBKIT_PATH;
     const browser=await engine.launch({headless:true,...(executablePath?{executablePath}:{})});
     const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:"reduce"});
@@ -20,7 +21,12 @@ const results=[];
     await page.locator("#cosmosSplash").waitFor({state:"hidden"});
     assert.equal(await page.evaluate(()=>APP_RELEASE),catalog.releaseId);
     assert((await page.title()).includes("ТЕСТ"));
-    await page.waitForFunction(()=>offlineReady,null,{timeout:120000});
+    await page.waitForFunction(()=>offlineReady||document.getElementById("offlineStatus").textContent.includes("прервана"),null,{timeout:120000});
+    const retried=await page.evaluate(()=>!offlineReady);
+    if(retried) {
+      await page.locator("#offlineRetry").click();
+      await page.waitForFunction(()=>offlineReady,null,{timeout:120000});
+    }
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(()=>document.body.classList.contains("is-ready"));
@@ -36,6 +42,10 @@ const results=[];
       return hashes;
     },narration.records);
     for(const record of narration.records)assert.equal(hashes[record.id],record.sha256,record.file);
+    await page.goto(new URL("index.html",url).href);
+    await page.waitForFunction(()=>document.body.classList.contains("is-ready"));
+    await page.locator("#cosmosSplash").waitFor({state:"hidden"});
+    assert(await page.locator("#selectionScreen").isVisible(),"PWA manifest start_url works offline too");
     await context.setOffline(false);
     await page.goto(new URL("reports/staff-route-2/",url).href);
     assert.equal(await page.locator("figure").count(),62);
@@ -44,8 +54,8 @@ const results=[];
     assert.equal(await page.locator("audio").count(),20);
     assert.deepEqual(errors,[]);
     results.push({engine:engine.name(),url,release:catalog.releaseId,https:true,
-      offlineReload:true,all20Hashes:true,welcomePlayback:true,visualReport62Figures:true,audioReport20Players:true,
-      physicalDevice:false,passed:true});
+      offlineReload:true,manifestStartUrlOffline:true,all20Hashes:true,welcomePlayback:true,visualReport62Figures:true,audioReport20Players:true,
+      networkRetry:retried,physicalDevice:false,passed:true});
     await browser.close();
   }
   fs.writeFileSync("output/staff-route-2/preview-smoke-results.json",JSON.stringify(results,null,2));

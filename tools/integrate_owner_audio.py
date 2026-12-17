@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
 parser.add_argument("directory", type=Path)
-parser.add_argument("--release", default="74", help="New shell generation; never reuse for a changed bundle")
+parser.add_argument("--release", default="75", help="New shell generation; never reuse for a changed bundle")
 args = parser.parse_args()
 catalog = json.loads((ROOT / "data/route.json").read_text())
 manifest = json.loads((ROOT / "data/narration.json").read_text())

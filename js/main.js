@@ -3,7 +3,7 @@ const STORAGE_KEYS = {
   checks: "green-route-intro-checks",
   screen: "cosmos-route-current-screen"
 };
-const APP_RELEASE = "74";
+const APP_RELEASE = "75";
 
 let steps = [];
 let routeObject = null;

@@ -5,7 +5,7 @@ const release=require("../data/route.json").releaseId;
 const handlers={};
 let opens=0,waits=0;
 const context={
-  URL,Request,Response,Set,console,
+  URL,Request,Response,Headers,Set,console,
   self:{
     registration:{scope:"https://example.test/cosmos-route/"},
     location:{origin:"https://example.test"},
