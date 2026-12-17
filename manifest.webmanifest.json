@@ -1,14 +1,14 @@
 {
-  "name": "Космос Прибалтийская — маршрут до ресторана",
+  "name": "COSMOS · Навигация для сотрудников",
   "short_name": "Космос · Маршрут",
-  "description": "Оффлайн-маршрут для новых сотрудников до ресторана Шведская Линия внутри отеля Космос Прибалтийская.",
+  "description": "Офлайн-маршруты: Шведская линия и место сбора официантов GREEN 5.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "lang": "ru",
-  "theme_color": "#0b1935",
-  "background_color": "#0b1935",
+  "theme_color": "#006068",
+  "background_color": "#006068",
   "icons": [
     {
       "src": "./icons/icon-192.png",

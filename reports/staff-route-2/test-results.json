@@ -1,0 +1,281 @@
+[
+  {
+    "engine": "chromium",
+    "width": 320,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 375,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 430,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "desktop": true,
+    "migration": true,
+    "offline": true,
+    "audioRange": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 320,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 375,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 390,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "width": 430,
+    "steps": 19,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "desktop": true,
+    "migration": true,
+    "offline": true,
+    "audioRange": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "update": "v71 → v75",
+    "legacyProgress": true,
+    "staleSecurityCacheExcluded": true,
+    "ownerAudioHashes": 20,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "update": "v71 → v75",
+    "legacyProgress": true,
+    "staleSecurityCacheExcluded": true,
+    "ownerAudioHashes": 20,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 320,
+      "height": 568
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 844,
+      "height": 390
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "viewport": {
+      "width": 1280,
+      "height": 900
+    },
+    "fullSplash": true,
+    "readinessReachable": true,
+    "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "immutableShell": true,
+    "waitingGenerationRetained": true,
+    "failedInstallRetainsActive": true,
+    "multipleTabs": true,
+    "offlineActivation": true,
+    "forwardRollback": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "immutableShell": true,
+    "waitingGenerationRetained": true,
+    "failedInstallRetainsActive": true,
+    "multipleTabs": true,
+    "offlineActivation": true,
+    "forwardRollback": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "legacyScreens": 11,
+    "swedishScreens": 11,
+    "readinessScreens": 2,
+    "completionScreens": 2,
+    "animationDurationMs": 900,
+    "physicalDevice": false,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "release": "75",
+    "ownerFiles": 20,
+    "autoplaySilent": true,
+    "welcomePlaylist": true,
+    "securityMappings": true,
+    "completionMappings": true,
+    "modalKeyboardGuards": true,
+    "hiddenStops": true,
+    "stalePromiseGuard": true,
+    "offlinePlaybackBothRoutes": true,
+    "offlineSpecialScreens": true,
+    "sha256AndRanges": true,
+    "noSynthesis": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "release": "75",
+    "ownerFiles": 20,
+    "autoplaySilent": true,
+    "welcomePlaylist": true,
+    "securityMappings": true,
+    "completionMappings": true,
+    "modalKeyboardGuards": true,
+    "hiddenStops": true,
+    "stalePromiseGuard": true,
+    "offlinePlaybackBothRoutes": true,
+    "offlineSpecialScreens": true,
+    "sha256AndRanges": true,
+    "noSynthesis": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "update": "v73 → v75",
+    "legacyProgress": true,
+    "staleSecurityCacheExcluded": true,
+    "ownerAudioHashes": 20,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "update": "v73 → v75",
+    "legacyProgress": true,
+    "staleSecurityCacheExcluded": true,
+    "ownerAudioHashes": 20,
+    "subpath": true,
+    "offline": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "missingSpecialAudioBlocksReady": true,
+    "retryCompletes": true,
+    "staticHostingRedirectOffline": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "missingSpecialAudioBlocksReady": true,
+    "retryCompletes": true,
+    "staticHostingRedirectOffline": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "url": "https://pr-1-acceptance-cosmos-route-acceptance.bakhromspb.workers.dev/",
+    "release": "75",
+    "https": true,
+    "offlineReload": true,
+    "manifestStartUrlOffline": true,
+    "all20Hashes": true,
+    "welcomePlayback": true,
+    "visualReport62Figures": true,
+    "audioReport20Players": true,
+    "networkRetry": false,
+    "physicalDevice": false,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "url": "https://pr-1-acceptance-cosmos-route-acceptance.bakhromspb.workers.dev/",
+    "release": "75",
+    "https": true,
+    "offlineReload": true,
+    "manifestStartUrlOffline": true,
+    "all20Hashes": true,
+    "welcomePlayback": true,
+    "visualReport62Figures": true,
+    "audioReport20Players": true,
+    "networkRetry": false,
+    "physicalDevice": false,
+    "passed": true
+  }
+]

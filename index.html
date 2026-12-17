@@ -4,9 +4,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#006068">
-    <meta name="description" content="Пошаговый офлайн-маршрут до ресторана «Шведская Линия» в отеле Космос Прибалтийская.">
+    <meta name="description" content="Выберите направление в COSMOS Прибалтийская: ресторан «Шведская линия» или место сбора официантов в зале Green 5.">
     <meta name="color-scheme" content="light">
-    <title>Маршрут до ресторана · COSMOS</title>
+    <title>Выбор направления · COSMOS</title>
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
     <link rel="manifest" href="./manifest.webmanifest.json">
@@ -17,8 +17,8 @@
     <link rel="preload" href="./assets/fonts/manrope-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="./assets/fonts/inter-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
     <!-- Стили приложения: грузятся параллельно и не блокируют старт заставки -->
-    <link rel="stylesheet" href="./css/app.css?v=8" media="print" onload="this.media='all'">
-    <noscript><link rel="stylesheet" href="./css/app.css?v=8"></noscript>
+    <link rel="stylesheet" href="./css/app.css?v=75" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="./css/app.css?v=75"></noscript>
     <!-- Фирменная заставка целиком в критическом CSS: анимация
          стартует с первого кадра, ещё до загрузки внешних файлов -->
     <style>
@@ -123,8 +123,9 @@
 @keyframes ct-arrive-photo{from{transform:scale(1.075);filter:brightness(.75)}to{transform:scale(1);filter:none}}
 @keyframes ct-arrive-caption{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:none}}
     </style>
-    <script src="./data/route.js?v=1" defer></script>
-    <script src="./js/main.js?v=65" defer></script>
+    <script src="./data/route.js?v=75" defer></script>
+    <script src="./js/routes.js?v=75" defer></script>
+    <script src="./js/main.js?v=75" defer></script>
   </head>
   <body>
     <section id="cosmosSplash" class="ct-scene" aria-label="COSMOS — запуск маршрута" aria-live="off">
@@ -138,9 +139,9 @@
         <div class="ct-scene__brand-rule"></div>
         <div class="ct-scene__brand-label">ВАШ МАРШРУТ НАЧИНАЕТСЯ ЗДЕСЬ</div>
       </div>
-      <div class="ct-scene__head"><span>ПЕРСОНАЛЬНЫЙ МАРШРУТ</span><b>К ресторану «Шведская Линия»</b></div>
+      <div class="ct-scene__head"><span>ПЕРСОНАЛЬНЫЙ МАРШРУТ</span><b>Выбери своё направление</b></div>
       <div class="ct-scene__nav">
-        <div class="ct-scene__nav-top"><span>НАЧАЛО ПУТИ</span><span>10 ШАГОВ</span></div>
+        <div class="ct-scene__nav-top"><span>НАЧАЛО ПУТИ</span><span>ТВОЁ НАПРАВЛЕНИЕ</span></div>
         <div class="ct-scene__nav-track"><span class="ct-scene__nav-fill"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-node"></span><span class="ct-scene__nav-traveller"></span></div>
       </div>
       <div class="ct-scene__bottom">
@@ -286,6 +287,49 @@
     </header>
 
     <main class="app">
+      <section id="selectionScreen" class="screen screen--selection" aria-labelledby="selectionTitle">
+        <div class="selection-heading">
+          <p class="selection-eyebrow"><span aria-hidden="true"></span> COSMOS · ПРИБАЛТИЙСКАЯ</p>
+          <h1 id="selectionTitle" tabindex="-1">Спокойно.<br><span>Ты на месте.</span></h1>
+          <p class="selection-subtitle">Выбери, куда направляешься сегодня.</p>
+        </div>
+
+        <div class="selection-routes" role="group" aria-label="Выбор направления">
+          <button class="destination-card" type="button" data-route-id="swedish-line" aria-labelledby="swedishCardTitle" aria-describedby="swedishCardDescription swedishCardFacts">
+            <span class="destination-card__top" aria-hidden="true">
+              <span class="destination-card__icon"><svg viewBox="0 0 32 32"><path d="M7 5v8m4-8v8M5 5v6a4 4 0 0 0 8 0V5M9 15v12M24 27V5c-5 3-6 8-6 13h6"/></svg></span>
+              <span class="destination-card__index">01</span>
+            </span>
+            <span class="destination-card__title" id="swedishCardTitle">Шведская линия</span>
+            <span class="destination-card__description" id="swedishCardDescription">Ресторан</span>
+            <span class="destination-card__bottom">
+              <span class="destination-card__facts" id="swedishCardFacts">
+                <span>1 этаж</span>
+                <span class="destination-card__detail"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5–7 минут</span>
+              </span>
+              <span class="destination-card__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            </span>
+          </button>
+
+          <button class="destination-card destination-card--banquet" type="button" data-route-id="banquet-green-5" aria-labelledby="banquetCardTitle" aria-describedby="banquetCardDescription banquetCardFacts">
+            <span class="destination-card__top" aria-hidden="true">
+              <span class="destination-card__icon"><svg viewBox="0 0 32 32"><path d="M5 14a11 11 0 0 1 22 0v13H5V14Zm11-11v24M5 14h22M12 27v-6a4 4 0 0 1 8 0v6"/></svg></span>
+              <span class="destination-card__index">02</span>
+            </span>
+            <span class="destination-card__title" id="banquetCardTitle">Банкет</span>
+            <span class="destination-card__description" id="banquetCardDescription">Место сбора официантов</span>
+            <span class="destination-card__bottom">
+              <span class="destination-card__facts" id="banquetCardFacts">
+                <span>2 этаж</span>
+                <span class="destination-card__detail">Зал Green 5</span>
+              </span>
+              <span class="destination-card__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span>
+            </span>
+          </button>
+        </div>
+        <p class="selection-footnote"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4v5c0 4-3 7-8 9-5-2-8-5-8-9V7l8-4Z"/><path d="m8 12 3 3 5-6"/></svg>Дальше — по шагам и знакомым ориентирам</p>
+      </section>
+
       <section class="screen screen--intro is-active" id="introScreen" aria-labelledby="introTitle">
         <div class="welcome-panel">
           <div class="welcome-panel__top">

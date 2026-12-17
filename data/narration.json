@@ -1,0 +1,364 @@
+{
+  "version": 2,
+  "policy": "owner-recordings-only",
+  "records": [
+    {
+      "id": "welcome",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/welcome.mp3",
+      "text": "Космос. Навигация для сотрудников. Спокойно. Ты на месте.",
+      "required": false,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "both",
+          "routeName": "Оба маршрута",
+          "step": "До выбора",
+          "stepTitle": "Приветствие"
+        }
+      ],
+      "sha256": "9ff225d819bf687f2d096c6bcb15e01b5f5bf0cf15f9fbd45ca80eb7971d7903"
+    },
+    {
+      "id": "choose-direction",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/choose-direction.mp3",
+      "text": "Выбери, куда направляешься сегодня. Шведская линия — ресторан на первом этаже. Банкет — место сбора официантов в зале «Грин пять» на втором этаже.",
+      "required": false,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "both",
+          "routeName": "Оба маршрута",
+          "step": "Выбор",
+          "stepTitle": "Выбор направления"
+        }
+      ],
+      "sha256": "6e000ad0fd2501b857fc60e006bf177ac3ec631332f89d40a2977964464d1e7d"
+    },
+    {
+      "id": "step-03",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/step-03.mp3",
+      "text": "Подойдите к охране и представьтесь. Назовите свою компанию. Сообщите, что приехали на смену в ресторан «Шведская линия». Попросите ключ от шкафчика.",
+      "required": true,
+      "status": "integrated",
+      "sha256": "8b87fbf279022a355e7c8d16b0b14d027981c7ec796ea739cfb67f82183227ac",
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 3,
+          "stepTitle": "Охрана"
+        }
+      ]
+    },
+    {
+      "id": "banquet-security",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/banquet-security.mp3",
+      "text": "Подойдите к охране и представьтесь. Назовите свою компанию. Сообщите, что приехали на банкетную смену. Место сбора — зал «Грин пять» на втором этаже. Попросите ключ от шкафчика.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 3,
+          "stepTitle": "Охрана"
+        }
+      ],
+      "sha256": "745f4ecd1c73aa3720daf4aa9d28d6c1e39be84d6f93a9483176c0e2f8f58def"
+    },
+    {
+      "id": "valuables",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/valuables.mp3",
+      "text": "После регистрации у охраны оставьте ценные личные вещи в оранжевых камерах хранения. Верхнюю одежду оставьте в шкафчиках внизу.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 4,
+          "stepTitle": "Камеры хранения"
+        },
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 4,
+          "stepTitle": "Камеры хранения"
+        }
+      ],
+      "sha256": "55fc416a62c0799638805cd927ce91589688d3a06c9f31dc05ae8e88236d2a37"
+    },
+    {
+      "id": "lockers",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/lockers.mp3",
+      "text": "Найдите свой шкафчик внизу. Оставьте здесь верхнюю одежду. Ценные вещи храните в оранжевых камерах хранения.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "swedish-line",
+          "routeName": "Шведская линия",
+          "step": 5,
+          "stepTitle": "Шкафчик"
+        },
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 5,
+          "stepTitle": "Шкафчик"
+        }
+      ],
+      "sha256": "70c0e8d0a3d3a0ddf2471d0026086e41dceab731663d04e9a8dd663db8985032"
+    },
+    {
+      "id": "return-hall",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/return-hall.mp3",
+      "text": "После переодевания вернитесь в холл и направляйтесь прямо к зелёному коридору.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 7,
+          "stepTitle": "Возвращение в холл"
+        }
+      ],
+      "sha256": "1e8fc0bd69d0d917bfa6825ff067eda4996f56b5010b9507d1386dbba8029362"
+    },
+    {
+      "id": "green-entry",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/green-entry.mp3",
+      "text": "Пройдите через открытые двери. Первая дверь справа ведёт в лифтовой холл.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 8,
+          "stepTitle": "Вход в зелёный коридор"
+        }
+      ],
+      "sha256": "b8ebefde458d1cc1543c040cf447db267fb83c7d78fe34e6b3bc3b6afd6ed719"
+    },
+    {
+      "id": "banquet-corridor",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/banquet-corridor.mp3",
+      "text": "Продолжайте движение прямо до первой двери справа. Не нужно проходить весь зелёный коридор.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 9,
+          "stepTitle": "Зелёный коридор"
+        }
+      ],
+      "sha256": "d99e25d9d50d29878f9966fb5fe32a6c237152267dfca63180db277c767bbae9"
+    },
+    {
+      "id": "right-to-lifts",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/right-to-lifts.mp3",
+      "text": "Войдите в первую дверь справа. Это лифтовой холл.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 10,
+          "stepTitle": "Поворот направо"
+        }
+      ],
+      "sha256": "519427cc4be43e2cc17552dfb0e3cd2f77463c307af555ad3221857d534436e8"
+    },
+    {
+      "id": "lift-hall",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/lift-hall.mp3",
+      "text": "Пройдите к лифтам.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 11,
+          "stepTitle": "Лифтовой холл"
+        }
+      ],
+      "sha256": "4d9d9ce5f38abc931f1b102d0658bda0f7ba1d58cc224cb9982fe95d76a222d1"
+    },
+    {
+      "id": "three-lifts",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/three-lifts.mp3",
+      "text": "Перед вами три лифта. Нажмите кнопку вызова лифта.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 12,
+          "stepTitle": "Три лифта"
+        }
+      ],
+      "sha256": "d6111cde10d27401938a08d7c65455c417bd78f944574b9a6ef8bdae3a9df31d"
+    },
+    {
+      "id": "floor-two",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/floor-two.mp3",
+      "text": "Войдите в лифт. Нажмите кнопку второго этажа — два.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 13,
+          "stepTitle": "Второй этаж"
+        }
+      ],
+      "sha256": "7d59e83f679302f3800c4357789f3c83b44c07ed8ab58d430057b303aab207f9"
+    },
+    {
+      "id": "exit-two",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/exit-two.mp3",
+      "text": "Выйдите из лифта и пройдите через открытую дверь в коридор.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 14,
+          "stepTitle": "Выход на втором этаже"
+        }
+      ],
+      "sha256": "0925611f6d8f2624877e87140f61faee23960292ec574af30e3601a7601891cf"
+    },
+    {
+      "id": "blue-corridor",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/blue-corridor.mp3",
+      "text": "Продолжайте движение по коридору с синим ковролином до развилки.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 15,
+          "stepTitle": "Коридор второго этажа"
+        }
+      ],
+      "sha256": "6683ac38e39157cc088b44262510ca9472c55df4cd49e6ceeb190384c7c511a9"
+    },
+    {
+      "id": "right-on-two",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/right-on-two.mp3",
+      "text": "На развилке поверните направо.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 16,
+          "stepTitle": "Поворот направо"
+        }
+      ],
+      "sha256": "5513de9a50c280c056966036c090ca5cdfcc78d5dec86b3e43c0e78b08821a2e"
+    },
+    {
+      "id": "straight-on-two",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/straight-on-two.mp3",
+      "text": "После поворота продолжайте движение прямо по коридору.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 17,
+          "stepTitle": "Движение прямо"
+        }
+      ],
+      "sha256": "43e97b5a0fc1b57a193cc3c3e1384aa89cb8bcc4e652fe16018d3501a032cd63"
+    },
+    {
+      "id": "approach-green",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/approach-green.mp3",
+      "text": "Продолжайте движение. Слева найдите зал с зелёной отметкой и номером пять.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 18,
+          "stepTitle": "Подход к залу"
+        }
+      ],
+      "sha256": "6a37eeb02b23379520cf52934b4c6ca4e1eee8b9b553b64dc54d8c93d7a1fc06"
+    },
+    {
+      "id": "green-five",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/green-five.mp3",
+      "text": "Вы прибыли к залу «Грин пять». Это постоянное место сбора официантов перед банкетами. Ожидайте здесь. Информация о дальнейшем маршруте будет размещена на навигационной стойке.",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": 19,
+          "stepTitle": "GREEN 5"
+        }
+      ],
+      "sha256": "9cba6b93d05af849948cdfe69bfbbbb8c80699b7d72adb44a62aeb18f31c921e"
+    },
+    {
+      "id": "complete-green-five",
+      "file": "./assets/audio/approved/stanislav-9c4a3f2d2c18efaa/complete-green-five.mp3",
+      "text": "Ты на месте. Грин пять. Зал на втором этаже. Место сбора официантов. Ожидай здесь. Дальнейший маршрут указан на навигационной стойке. Хорошей смены!",
+      "required": true,
+      "status": "integrated",
+      "uses": [
+        {
+          "route": "banquet-green-5",
+          "routeName": "Банкет",
+          "step": "Финал после 19",
+          "stepTitle": "Завершение GREEN 5"
+        }
+      ],
+      "sha256": "e1db38c3bca65c5b7371196446279e0ea521c6c93a108320dc4f5644f8a6911d"
+    }
+  ],
+  "voice": "Stanislav",
+  "provider": "ElevenLabs",
+  "suppliedFiles": 20,
+  "bundle": "9c4a3f2d2c18efaa",
+  "sourceHashes": {
+    "approach-green.mp3": "6a37eeb02b23379520cf52934b4c6ca4e1eee8b9b553b64dc54d8c93d7a1fc06",
+    "banquet-corridor.mp3": "d99e25d9d50d29878f9966fb5fe32a6c237152267dfca63180db277c767bbae9",
+    "banquet-security.mp3": "745f4ecd1c73aa3720daf4aa9d28d6c1e39be84d6f93a9483176c0e2f8f58def",
+    "blue-corridor.mp3": "6683ac38e39157cc088b44262510ca9472c55df4cd49e6ceeb190384c7c511a9",
+    "choose-direction.mp3": "6e000ad0fd2501b857fc60e006bf177ac3ec631332f89d40a2977964464d1e7d",
+    "complete-green-five.mp3": "e1db38c3bca65c5b7371196446279e0ea521c6c93a108320dc4f5644f8a6911d",
+    "exit-two.mp3": "0925611f6d8f2624877e87140f61faee23960292ec574af30e3601a7601891cf",
+    "floor-two.mp3": "7d59e83f679302f3800c4357789f3c83b44c07ed8ab58d430057b303aab207f9",
+    "green-entry.mp3": "b8ebefde458d1cc1543c040cf447db267fb83c7d78fe34e6b3bc3b6afd6ed719",
+    "green-five.mp3": "9cba6b93d05af849948cdfe69bfbbbb8c80699b7d72adb44a62aeb18f31c921e",
+    "lift-hall.mp3": "4d9d9ce5f38abc931f1b102d0658bda0f7ba1d58cc224cb9982fe95d76a222d1",
+    "lockers.mp3": "70c0e8d0a3d3a0ddf2471d0026086e41dceab731663d04e9a8dd663db8985032",
+    "return-hall.mp3": "1e8fc0bd69d0d917bfa6825ff067eda4996f56b5010b9507d1386dbba8029362",
+    "right-on-two.mp3": "5513de9a50c280c056966036c090ca5cdfcc78d5dec86b3e43c0e78b08821a2e",
+    "right-to-lifts.mp3": "519427cc4be43e2cc17552dfb0e3cd2f77463c307af555ad3221857d534436e8",
+    "step-03.mp3": "8b87fbf279022a355e7c8d16b0b14d027981c7ec796ea739cfb67f82183227ac",
+    "straight-on-two.mp3": "43e97b5a0fc1b57a193cc3c3e1384aa89cb8bcc4e652fe16018d3501a032cd63",
+    "three-lifts.mp3": "d6111cde10d27401938a08d7c65455c417bd78f944574b9a6ef8bdae3a9df31d",
+    "valuables.mp3": "55fc416a62c0799638805cd927ce91589688d3a06c9f31dc05ae8e88236d2a37",
+    "welcome.mp3": "9ff225d819bf687f2d096c6bcb15e01b5f5bf0cf15f9fbd45ca80eb7971d7903"
+  }
+}
