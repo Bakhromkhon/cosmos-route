@@ -1,127 +1,94 @@
-const CACHE_VERSION = 'cosmos-route-v72';
+// Release-pinned shell. Updating the server never mutates an installed generation.
+const RELEASE_ID = '73';
+const CACHE_VERSION = `cosmos-route-v${RELEASE_ID}`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
-
-// Минимум для мгновенного старта приложения.
 const SHELL_ASSETS = [
-  './',
-  './index.html',
-  './manifest.webmanifest.json',
-  './css/app.css?v=72',
-  './js/routes.js?v=72',
-  './js/main.js?v=72',
-
-  './data/route.js?v=72',
-  './data/route.json',
-  './icons/icon.svg',
-  './icons/icon-maskable.svg',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
+  './', './index.html', './manifest.webmanifest.json',
+  './css/app.css?v=73', './js/routes.js?v=73', './js/main.js?v=73',
+  './data/route.js?v=73', './data/route.json',
+  './icons/icon.svg', './icons/icon-maskable.svg', './icons/icon-192.png',
+  './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/manrope-normal-cyrillic.woff2',
   './assets/fonts/manrope-normal-latin.woff2',
   './assets/fonts/inter-normal-cyrillic.woff2',
   './assets/fonts/inter-normal-latin.woff2',
-  './assets/brand/cosmos-color.svg',
-  './assets/brand/cosmos-inverse.svg',
-  './assets/brand/cosmos-white.svg',
-  './assets/images/step-1-fasad-v2-1000.webp'
+  './assets/brand/cosmos-color.svg', './assets/brand/cosmos-inverse.svg',
+  './assets/brand/cosmos-white.svg', './assets/images/step-1-fasad-v2-1000.webp'
 ];
-
-const IMAGE_SLUGS = [
-  'step-1-fasad-v2', 'step-2-vhod-v2', 'step-3-ohrana-v2', 'step-4-shkafchik-v2',
-  'step-5-6-razdevalki-v2', 'step-7-koridor-v2', 'step-8-prachechnaya-v2',
-  'step-9-lift-v2', 'step-10-dver-v2', 'step-11-green-v2'
-];
-
-// Догружается в фоне после установки: не тормозит первый запуск,
-// но офлайн-маршрут и аудио становятся доступны через несколько секунд.
-const LEGACY_ASSETS = [
-  ...IMAGE_SLUGS.flatMap(slug => [
-    `./assets/images/${slug}.jpg`,
-    `./assets/images/${slug}-1000.webp`,
-    `./assets/images/${slug}-1400.webp`
-  ]),
-  ...Array.from({ length: 10 }, (_, i) => `./assets/audio/step-${String(i + 1).padStart(2, '0')}.mp3`)
-];
+const absolute = path => new URL(path, self.registration.scope).href;
+const shellURLs = new Set(SHELL_ASSETS.map(absolute));
+const appURLs = new Set(['./','./index.html'].map(absolute));
 
 async function installShell() {
-  // An incomplete shell must never replace a working installed PWA.
   const cache = await caches.open(SHELL_CACHE);
-  await cache.addAll(SHELL_ASSETS.map(url => new Request(url, { cache: 'reload' })));
+  await cache.addAll(SHELL_ASSETS.map(url => new Request(absolute(url), { cache: 'reload' })));
+  const catalog = await (await cache.match(absolute('./data/route.json'))).json();
+  if (catalog.releaseId !== RELEASE_ID) {
+    // Install fails; the previous active worker and its shell remain intact.
+    await caches.delete(SHELL_CACHE);
+    throw new Error('Shell/catalog release mismatch');
+  }
 }
-
 async function routeAssets() {
   const shell = await caches.open(SHELL_CACHE);
-  const response = await shell.match('./data/route.json');
-  if (!response) throw new Error('Route catalog unavailable');
-  const catalog = await response.json();
+  const catalog = await (await shell.match(absolute('./data/route.json'))).json();
   const entries = Object.values(catalog.stepLibrary);
   for (const route of catalog.routes) {
-    for (const entry of route.steps) {
-      if (typeof entry === 'object') entries.push(entry.overrides);
-    }
+    for (const entry of route.steps) if (typeof entry === 'object') entries.push(entry.overrides);
   }
-  const assets = [...LEGACY_ASSETS];
+  const assets = [];
   for (const step of entries) {
     if (step.image) {
       const base = step.image.replace(/\.jpg$/i, '');
       assets.push(step.image, `${base}-1000.webp`, `${base}-1400.webp`);
     }
+    if (step.detailImage) assets.push(step.detailImage);
+    // Pending owner's recordings are deliberately not fetched or synthesized.
     if (step.audio) assets.push(step.audio);
   }
   return [...new Set(assets)];
 }
-
 async function notifyStatus(ready, total, failed) {
   const clients = await self.clients.matchAll({ includeUncontrolled: true });
-  clients.forEach(client => client.postMessage({ type: 'OFFLINE_STATUS', ready, total, failed }));
+  clients.forEach(client => client.postMessage({
+    type: 'OFFLINE_STATUS', ready, total, failed, releaseId: RELEASE_ID,
+    audioStatus: 'awaiting-owner'
+  }));
 }
-
+function generation(key) {
+  const match = /^(?:green-route|cosmos-route)-v(\d+)-(?:shell|images|media)$/.exec(key);
+  return match ? Number(match[1]) : null;
+}
+async function removeOldCaches() {
+  const keys = await caches.keys();
+  // NEVER remove a future/waiting generation or an unrelated application's cache.
+  await Promise.all(keys.filter(key => {
+    const number = generation(key);
+    return number !== null && number < Number(RELEASE_ID);
+  }).map(key => caches.delete(key)));
+}
 async function warmUp(assets) {
   const cache = await caches.open(SHELL_CACHE);
   const pending = [...assets];
   await Promise.all(Array.from({ length: 3 }, async () => {
     while (pending.length) {
-      const asset = pending.shift();
+      const url = absolute(pending.shift());
       try {
-        if (await cache.match(asset)) continue;
-        const response = await fetch(asset, { cache: 'reload' });
-        if (response.ok && response.status === 200) await cache.put(asset, response);
-      } catch (_) { /* Retry missing resources on the next request or online event. */ }
+        if (await cache.match(url)) continue;
+        const response = await fetch(url, { cache: 'reload' });
+        if (response.ok && response.status === 200) await cache.put(url, response);
+      } catch (_) { /* Missing resources will be retried on request/online. */ }
     }
   }));
   const required = [...SHELL_ASSETS, ...assets];
-  const missing = (await Promise.all(required.map(asset => cache.match(asset))))
-    .filter(response => !response).length;
-  // Keep the previous version's media usable until the new offline set is complete.
-  if (missing === 0) await removeOldCaches();
-  await notifyStatus(missing === 0, required.length, missing);
+  const missing = (await Promise.all(required.map(asset => cache.match(absolute(asset))))).filter(item => !item).length;
+  if (!missing) await removeOldCaches();
+  await notifyStatus(!missing, required.length, missing);
 }
-
-async function removeOldCaches() {
-  const keys = await caches.keys();
-  await Promise.all(keys
-    .filter(key => /^(green-route-v|cosmos-route-v)/.test(key) && !key.startsWith(CACHE_VERSION))
-    .map(key => caches.delete(key)));
-}
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(installShell());
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil((async () => {
-    await self.clients.claim();
-  })());
-});
-
 let warmUpPromise = null;
-
-// Догрузка медиа запускается со страницы, когда та простаивает,
-// чтобы не конкурировать с первой загрузкой приложения.
-async function startWarmUp() {
+function startWarmUp() {
   if (!warmUpPromise) {
     warmUpPromise = routeAssets().then(warmUp)
       .catch(() => notifyStatus(false, 0, 1))
@@ -129,142 +96,94 @@ async function startWarmUp() {
   }
   return warmUpPromise;
 }
-
-self.addEventListener('message', (event) => {
-  if (!event.data) return;
-  if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
-  if (event.data.type === 'WARM_UP') event.waitUntil(startWarmUp());
+self.addEventListener('install', event => event.waitUntil(installShell()));
+self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') event.waitUntil(self.skipWaiting());
+  if (event.data?.type === 'WARM_UP') event.waitUntil(startWarmUp());
 });
-
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  if (request.method !== 'GET') return;
-
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
-
-  if (request.mode === 'navigate') {
-    event.respondWith(networkFirst(request, './index.html', 1800));
-    return;
+async function currentMatch(request) {
+  for (const name of [SHELL_CACHE, IMAGE_CACHE, MEDIA_CACHE]) {
+    const result = await (await caches.open(name)).match(request, { ignoreVary: true });
+    if (result) return result;
   }
-
-  if (request.destination === 'image') {
-    event.respondWith(cacheFirst(request, IMAGE_CACHE));
-    return;
+  return null;
+}
+async function olderMediaMatch(request) {
+  const keys = (await caches.keys()).filter(key => {
+    const number = generation(key);
+    return number !== null && number < Number(RELEASE_ID);
+  }).sort((a,b) => generation(b)-generation(a));
+  for (const name of keys) {
+    const result = await (await caches.open(name)).match(request, { ignoreVary: true });
+    if (result) return result;
   }
-
-  // MP3: поддерживаем Range requests (Safari / iOS, включая офлайн-режим).
-  if (request.destination === 'audio' || url.pathname.includes('/assets/audio/')) {
-    event.respondWith(serveAudio(request));
-    return;
-  }
-
-  if (request.destination === 'font') {
-    event.respondWith(cacheFirst(request, SHELL_CACHE));
-    return;
-  }
-
-  // JS, CSS и JSON: сначала сеть, иначе после обновления файлов
-  // браузер продолжал бы отдавать старый код из кеша.
-  event.respondWith(networkFirst(request));
-});
-
-async function cacheFirst(request, cacheName) {
-  const cached = await caches.match(request);
-  if (cached) return cached;
-
+  return null;
+}
+function offline() {
+  return new Response('Ресурс не сохранён. Подключитесь к сети и повторите загрузку.', { status: 503 });
+}
+async function pinnedShell(request) {
+  const shell = await caches.open(SHELL_CACHE);
+  const key = appURLs.has(request.url.split('#')[0]) ? absolute('./index.html') : request.url;
+  return (await shell.match(key)) || offline();
+}
+async function media(request, cacheName) {
+  const current = await currentMatch(request);
+  if (current) return current;
   try {
     const response = await fetch(request);
-    if (response && response.ok) {
-      const cache = await caches.open(cacheName);
-      cache.put(request, response.clone());
+    if (response.ok && response.status === 200) {
+      await (await caches.open(cacheName)).put(request, response.clone());
     }
     return response;
-  } catch (error) {
-    const fallback = await caches.match(request);
-    if (fallback) return fallback;
-    throw error;
+  } catch (_) {
+    // Previous media is a fallback only; shell never falls back across releases.
+    return (await olderMediaMatch(request)) || offline();
   }
 }
-
-function offlineResponse(fallbackUrl) {
-  return caches.match(fallbackUrl).then(shell => shell || new Response(
-    'Оффлайн. Откройте приложение после первого онлайн-запуска.',
-    { status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
-  ));
-}
-
-// Сеть с таймаутом: на медленном мобильном интернете приложение
-// открывается из кеша, не дожидаясь ответа сервера.
-async function networkFirst(request, fallbackUrl, timeoutMs) {
-  const cache = await caches.open(SHELL_CACHE);
-  const cached = await cache.match(request);
-
-  const network = fetch(request)
-    .then(response => {
-      if (response && response.ok) cache.put(request, response.clone());
-      return response;
-    })
-    .catch(() => null);
-
-  if (!cached) {
-    const response = await network;
-    return response || offlineResponse(fallbackUrl || request.url);
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET' || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  const appNavigation = request.mode === 'navigate' &&
+    [absolute('./'), absolute('./index.html')].includes(url.origin + url.pathname);
+  if (appNavigation) {
+    const shellRequest = new Request(absolute('./index.html'));
+    event.respondWith(pinnedShell(shellRequest));
+  } else if (shellURLs.has(request.url)) {
+    event.respondWith(pinnedShell(request));
+  } else if (request.destination === 'audio' || url.pathname.includes('/assets/audio/')) {
+    event.respondWith(serveAudio(request));
+  } else if (request.destination === 'image' || request.destination === 'font') {
+    event.respondWith(media(request, request.destination === 'image' ? IMAGE_CACHE : SHELL_CACHE));
   }
-
-  if (!timeoutMs) {
-    const response = await network;
-    return response || cached;
-  }
-
-  const timeout = new Promise(resolve => setTimeout(() => resolve(null), timeoutMs));
-  const winner = await Promise.race([network, timeout]);
-  return winner || cached;
-}
-
-
-// Аудиоплееры посылают Range: bytes=0-.
-// CacheStorage хранит полные 200-ответы, поэтому диапазон нарезаем сами.
+  // Reports/documents and unknown requests use the network without mutating shell.
+});
 async function serveAudio(request) {
-  let full = await caches.match(request, { ignoreVary: true });
-  if (!full) full = await caches.match(request.url, { ignoreVary: true });
-
+  let full = await currentMatch(request.url);
   if (!full) {
     try {
       const result = await fetch(new Request(request.url));
       if (!result.ok || result.status !== 200) return result;
-      const cache = await caches.open(MEDIA_CACHE);
-      await cache.put(request.url, result.clone());
+      await (await caches.open(MEDIA_CACHE)).put(request.url, result.clone());
       full = result;
-    } catch (error) {
-      return new Response('Аудиофайл недоступен офлайн', { status: 503 });
-    }
+    } catch (_) { full = await olderMediaMatch(request.url); }
   }
-
+  if (!full) return offline();
   const range = request.headers.get('Range');
   if (!range) return full;
-
   const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
-  if (!match) return full;
-
+  if (!match || (!match[1] && !match[2])) return full;
   const bytes = await full.arrayBuffer();
   const size = bytes.byteLength;
-  const start = match[1] ? parseInt(match[1], 10) : match[2] ? Math.max(0, size - parseInt(match[2], 10)) : 0;
-  const end = match[1] && match[2] ? Math.min(parseInt(match[2], 10), size - 1) : size - 1;
-
-  if (Number.isNaN(start) || start >= size || start > end) {
+  const start = match[1] ? Number(match[1]) : Math.max(0, size-Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size-1) : size-1;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= size || start > end) {
     return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
   }
-
-  return new Response(bytes.slice(start, end + 1), {
-    status: 206,
-    statusText: 'Partial Content',
-    headers: {
-      'Content-Type': 'audio/mpeg',
-      'Content-Length': String(end - start + 1),
-      'Content-Range': `bytes ${start}-${end}/${size}`,
-      'Accept-Ranges': 'bytes'
-    }
-  });
+  return new Response(bytes.slice(start,end+1), { status: 206, headers: {
+    'Content-Type': 'audio/mpeg', 'Content-Length': String(end-start+1),
+    'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes'
+  } });
 }
-

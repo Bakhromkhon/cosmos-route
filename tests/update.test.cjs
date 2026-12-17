@@ -47,14 +47,14 @@ const server = http.createServer((req,res) => {
     assert.equal(await page.evaluate(() => steps[currentStepIndex].id),"swedish-lift");
     await page.waitForFunction(() => offlineReady,null,{timeout:60000});
     const caches = await page.evaluate(async () => await window.caches.keys());
-    assert(caches.every(key => key.startsWith("cosmos-route-v72")));
+    assert(caches.every(key => key.startsWith("cosmos-route-v73")));
     await context.setOffline(true);
     await page.reload();
     await page.waitForFunction(() => document.body.classList.contains("is-ready"));
     await page.locator("#cosmosSplash").waitFor({state:"hidden"});
     assert(await page.locator("#selectionScreen").isVisible());
-    console.log("PASS installed v71 → v72 update, legacy progress, subpath/QR URL, offline:",engine.name());
-    results.push({engine:engine.name(),update:"v71 → v72",legacyProgress:true,subpath:true,offline:true,passed:true});
+    console.log("PASS installed v71 → v73 update, legacy progress, subpath/QR URL, offline:",engine.name());
+    results.push({engine:engine.name(),update:"v71 → v73",legacyProgress:true,subpath:true,offline:true,passed:true});
     await browser.close();
   }
   fs.writeFileSync("output/staff-route-2/update-results.json",JSON.stringify(results,null,2));

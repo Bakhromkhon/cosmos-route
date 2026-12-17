@@ -65,7 +65,7 @@
   },
   {
     "engine": "chromium",
-    "update": "v71 → v72",
+    "update": "v71 → v73",
     "legacyProgress": true,
     "subpath": true,
     "offline": true,
@@ -73,7 +73,7 @@
   },
   {
     "engine": "webkit",
-    "update": "v71 → v72",
+    "update": "v71 → v73",
     "legacyProgress": true,
     "subpath": true,
     "offline": true,
@@ -143,6 +143,37 @@
     "fullSplash": true,
     "readinessReachable": true,
     "completionReachable": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "immutableShell": true,
+    "waitingGenerationRetained": true,
+    "failedInstallRetainsActive": true,
+    "multipleTabs": true,
+    "offlineActivation": true,
+    "forwardRollback": true,
+    "passed": true
+  },
+  {
+    "engine": "webkit",
+    "immutableShell": true,
+    "waitingGenerationRetained": true,
+    "failedInstallRetainsActive": true,
+    "multipleTabs": true,
+    "offlineActivation": true,
+    "forwardRollback": true,
+    "passed": true
+  },
+  {
+    "engine": "chromium",
+    "width": 390,
+    "legacyScreens": 11,
+    "swedishScreens": 11,
+    "readinessScreens": 2,
+    "completionScreens": 2,
+    "animationDurationMs": 900,
+    "physicalDevice": false,
     "passed": true
   }
 ]

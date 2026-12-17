@@ -84,8 +84,9 @@ window.ROUTE_DATA = {
         "Ценные вещи оставьте в оранжевых камерах хранения."
       ],
       "id": "lockers",
-      "audio": "./assets/audio/lockers.mp3",
-      "narration": "Найдите свой шкафчик внизу. Оставьте здесь верхнюю одежду. Ценные вещи храните в оранжевых камерах хранения."
+      "audio": null,
+      "narration": "Найдите свой шкафчик внизу. Оставьте здесь верхнюю одежду. Ценные вещи храните в оранжевых камерах хранения.",
+      "pendingAudio": "./assets/audio/approved/v1/lockers.mp3"
     },
     "changing": {
       "badge": "5-6",
@@ -204,8 +205,9 @@ window.ROUTE_DATA = {
       "details": [
         "После регистрации у охраны оставьте ценные личные вещи в оранжевых камерах хранения. Верхнюю одежду оставьте в шкафчиках внизу."
       ],
-      "audio": "./assets/audio/valuables.mp3",
-      "narration": "После регистрации у охраны оставьте ценные личные вещи в оранжевых камерах хранения. Верхнюю одежду оставьте в шкафчиках внизу."
+      "audio": null,
+      "narration": "После регистрации у охраны оставьте ценные личные вещи в оранжевых камерах хранения. Верхнюю одежду оставьте в шкафчиках внизу.",
+      "pendingAudio": "./assets/audio/approved/v1/valuables.mp3"
     },
     "return-hall": {
       "id": "return-hall",
@@ -221,8 +223,9 @@ window.ROUTE_DATA = {
       "details": [
         "После переодевания вернитесь в холл и направляйтесь прямо к зелёному коридору."
       ],
-      "audio": "./assets/audio/return-hall.mp3",
-      "narration": "После переодевания вернитесь в холл и направляйтесь прямо к зелёному коридору."
+      "audio": null,
+      "narration": "После переодевания вернитесь в холл и направляйтесь прямо к зелёному коридору.",
+      "pendingAudio": "./assets/audio/approved/v1/return-hall.mp3"
     },
     "green-entry": {
       "id": "green-entry",
@@ -238,8 +241,9 @@ window.ROUTE_DATA = {
       "details": [
         "Пройдите через открытые двери. Первая дверь справа ведёт в лифтовой холл."
       ],
-      "audio": "./assets/audio/green-entry.mp3",
-      "narration": "Пройдите через открытые двери. Первая дверь справа ведёт в лифтовой холл."
+      "audio": null,
+      "narration": "Пройдите через открытые двери. Первая дверь справа ведёт в лифтовой холл.",
+      "pendingAudio": "./assets/audio/approved/v1/green-entry.mp3"
     },
     "banquet-corridor": {
       "id": "banquet-corridor",
@@ -255,8 +259,9 @@ window.ROUTE_DATA = {
       "details": [
         "Продолжайте движение прямо до первой двери справа. Не нужно проходить весь зелёный коридор."
       ],
-      "audio": "./assets/audio/banquet-corridor.mp3",
-      "narration": "Продолжайте движение прямо до первой двери справа. Не нужно проходить весь зелёный коридор."
+      "audio": null,
+      "narration": "Продолжайте движение прямо до первой двери справа. Не нужно проходить весь зелёный коридор.",
+      "pendingAudio": "./assets/audio/approved/v1/banquet-corridor.mp3"
     },
     "right-to-lifts": {
       "id": "right-to-lifts",
@@ -272,8 +277,9 @@ window.ROUTE_DATA = {
       "details": [
         "Войдите в первую дверь справа. Это лифтовой холл."
       ],
-      "audio": "./assets/audio/right-to-lifts.mp3",
-      "narration": "Войдите в первую дверь справа. Это лифтовой холл."
+      "audio": null,
+      "narration": "Войдите в первую дверь справа. Это лифтовой холл.",
+      "pendingAudio": "./assets/audio/approved/v1/right-to-lifts.mp3"
     },
     "lift-hall": {
       "id": "lift-hall",
@@ -289,8 +295,9 @@ window.ROUTE_DATA = {
       "details": [
         "Пройдите к лифтам."
       ],
-      "audio": "./assets/audio/lift-hall.mp3",
-      "narration": "Пройдите к лифтам."
+      "audio": null,
+      "narration": "Пройдите к лифтам.",
+      "pendingAudio": "./assets/audio/approved/v1/lift-hall.mp3"
     },
     "three-lifts": {
       "id": "three-lifts",
@@ -306,8 +313,9 @@ window.ROUTE_DATA = {
       "details": [
         "Перед вами три лифта. Нажмите кнопку вызова лифта."
       ],
-      "audio": "./assets/audio/three-lifts.mp3",
-      "narration": "Перед вами три лифта. Нажмите кнопку вызова лифта."
+      "audio": null,
+      "narration": "Перед вами три лифта. Нажмите кнопку вызова лифта.",
+      "pendingAudio": "./assets/audio/approved/v1/three-lifts.mp3"
     },
     "floor-two": {
       "id": "floor-two",
@@ -323,8 +331,11 @@ window.ROUTE_DATA = {
       "details": [
         "Войдите в лифт и нажмите кнопку «2»."
       ],
-      "audio": "./assets/audio/floor-two.mp3",
-      "narration": "Войдите в лифт. Нажмите кнопку второго этажа — два."
+      "audio": null,
+      "narration": "Войдите в лифт. Нажмите кнопку второго этажа — два.",
+      "detailImage": "./assets/images/IMG_5371-detail.webp",
+      "detailLabel": "Кнопка «2»",
+      "pendingAudio": "./assets/audio/approved/v1/floor-two.mp3"
     },
     "exit-two": {
       "id": "exit-two",
@@ -340,8 +351,9 @@ window.ROUTE_DATA = {
       "details": [
         "Выйдите из лифта и пройдите через открытую дверь в коридор."
       ],
-      "audio": "./assets/audio/exit-two.mp3",
-      "narration": "Выйдите из лифта и пройдите через открытую дверь в коридор."
+      "audio": null,
+      "narration": "Выйдите из лифта и пройдите через открытую дверь в коридор.",
+      "pendingAudio": "./assets/audio/approved/v1/exit-two.mp3"
     },
     "blue-corridor": {
       "id": "blue-corridor",
@@ -357,8 +369,9 @@ window.ROUTE_DATA = {
       "details": [
         "Продолжайте движение по коридору с синим ковролином до развилки."
       ],
-      "audio": "./assets/audio/blue-corridor.mp3",
-      "narration": "Продолжайте движение по коридору с синим ковролином до развилки."
+      "audio": null,
+      "narration": "Продолжайте движение по коридору с синим ковролином до развилки.",
+      "pendingAudio": "./assets/audio/approved/v1/blue-corridor.mp3"
     },
     "right-on-two": {
       "id": "right-on-two",
@@ -374,8 +387,9 @@ window.ROUTE_DATA = {
       "details": [
         "На развилке поверните направо."
       ],
-      "audio": "./assets/audio/right-on-two.mp3",
-      "narration": "На развилке поверните направо."
+      "audio": null,
+      "narration": "На развилке поверните направо.",
+      "pendingAudio": "./assets/audio/approved/v1/right-on-two.mp3"
     },
     "straight-on-two": {
       "id": "straight-on-two",
@@ -391,8 +405,9 @@ window.ROUTE_DATA = {
       "details": [
         "После поворота продолжайте движение прямо по коридору."
       ],
-      "audio": "./assets/audio/straight-on-two.mp3",
-      "narration": "После поворота продолжайте движение прямо по коридору."
+      "audio": null,
+      "narration": "После поворота продолжайте движение прямо по коридору.",
+      "pendingAudio": "./assets/audio/approved/v1/straight-on-two.mp3"
     },
     "approach-green": {
       "id": "approach-green",
@@ -408,8 +423,9 @@ window.ROUTE_DATA = {
       "details": [
         "Продолжайте движение. Слева найдите зал с зелёной отметкой и номером 5."
       ],
-      "audio": "./assets/audio/approach-green.mp3",
-      "narration": "Продолжайте движение. Слева найдите зал с зелёной отметкой и номером 5."
+      "audio": null,
+      "narration": "Продолжайте движение. Слева найдите зал с зелёной отметкой и номером пять.",
+      "pendingAudio": "./assets/audio/approved/v1/approach-green.mp3"
     },
     "green-five": {
       "id": "green-five",
@@ -425,8 +441,11 @@ window.ROUTE_DATA = {
       "details": [
         "Вы прибыли к залу «Грин 5». Это постоянное место сбора официантов перед банкетами. Ожидайте здесь. Информация о дальнейшем маршруте будет размещена на навигационной стойке."
       ],
-      "audio": "./assets/audio/green-five.mp3",
-      "narration": "Вы прибыли к залу «Грин пять». Это постоянное место сбора официантов перед банкетами. Ожидайте здесь. Информация о дальнейшем маршруте будет размещена на навигационной стойке."
+      "audio": null,
+      "narration": "Вы прибыли к залу «Грин пять». Это постоянное место сбора официантов перед банкетами. Ожидайте здесь. Информация о дальнейшем маршруте будет размещена на навигационной стойке.",
+      "detailImage": "./assets/images/IMG_5377-detail.webp",
+      "detailLabel": "Отметка зала 5",
+      "pendingAudio": "./assets/audio/approved/v1/green-five.mp3"
     }
   },
   "routes": [
@@ -480,8 +499,9 @@ window.ROUTE_DATA = {
               "Возьмите ключ от шкафчика."
             ],
             "id": "security",
-            "audio": "./assets/audio/banquet-security.mp3",
-            "narration": "Подойдите к охране и представьтесь. Скажите: Здравствуйте! Я официант из компании АКМЭ. Приехал на банкетную смену. Место сбора — зал Грин пять на втором этаже. Мне нужен ключ от шкафчика."
+            "audio": null,
+            "narration": "Подойдите к охране и представьтесь. Скажите: Здравствуйте! Я официант из компании АКМЭ. Приехал на банкетную смену. Место сбора — зал Грин пять на втором этаже. Мне нужен ключ от шкафчика.",
+            "pendingAudio": "./assets/audio/approved/v1/banquet-security.mp3"
           }
         },
         "valuables",
@@ -656,5 +676,10 @@ window.ROUTE_DATA = {
         "Шведская Линия будет справа."
       ]
     }
-  ]
+  ],
+  "releaseId": "73",
+  "audioStatus": {
+    "policy": "owner-recordings-only",
+    "pendingRequired": 17
+  }
 };

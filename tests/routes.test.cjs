@@ -43,7 +43,12 @@ assert.equal(storage.get(progressKey("swedish-line")).stepId, "swedish-lift");
 for (const route of [first, banquet]) {
   for (const step of route.steps) {
     assert(fs.existsSync(step.image), step.image);
-    assert(fs.existsSync(step.audio), step.audio);
+    if (step.audio) assert(fs.existsSync(step.audio), step.audio);
+    else {
+      assert(step.pendingAudio.startsWith("./assets/audio/approved/v1/"));
+      assert(!fs.existsSync(step.pendingAudio), "owner recording not supplied yet");
+    }
+    if (step.detailImage) assert(fs.existsSync(step.detailImage), step.detailImage);
     for (const size of [1000, 1400]) assert(fs.existsSync(step.image.replace(".jpg", `-${size}.webp`)));
   }
 }
@@ -52,3 +57,11 @@ const context = {window:{}};
 vm.runInNewContext(fs.readFileSync("data/route.js","utf8"), context);
 assert.equal(JSON.stringify(context.window.ROUTE_DATA), JSON.stringify(catalog));
 console.log("PASS: original route invariants, 19 banquet steps, audio/assets, catalog sync, migration and isolation");
+const narration = require("../data/narration.json");
+assert.equal(narration.records.filter(record => record.required).length,17);
+assert.equal(narration.records.length,19);
+for (const record of narration.records) {
+  assert(record.text && record.file && record.uses.length);
+  assert(!record.text.includes("Грин 5"));
+}
+assert(!fs.readFileSync("js/main.js","utf8").includes("speechSynthesis.speak"));

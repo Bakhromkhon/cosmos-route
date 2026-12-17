@@ -3,6 +3,7 @@ const STORAGE_KEYS = {
   checks: "green-route-intro-checks",
   screen: "cosmos-route-current-screen"
 };
+const APP_RELEASE = "73";
 
 let steps = [];
 let routeObject = null;
@@ -231,12 +232,14 @@ function triggerFinishFeedback() {
 
 function renderStep() {
   stopGuideVoice();
+  setAudioFeedback("");
   const step = steps[currentStepIndex];
   const progress = Math.round(((currentStepIndex + 1) / steps.length) * 100);
   const isFinalStep = currentStepIndex === steps.length - 1;
 
-  saveToStorage(CosmosRoutes.progressKey(activeRouteId), { stepId: step.id, complete: false });
-  restoredComplete = false;
+  const savedProgress = loadFromStorage(CosmosRoutes.progressKey(activeRouteId));
+  restoredComplete = savedProgress?.complete === true && steps.some(item => item.id === savedProgress.stepId);
+  saveToStorage(CosmosRoutes.progressKey(activeRouteId), { stepId: step.id, complete: restoredComplete });
 
   viewer.classList.add("is-revealing");
 
@@ -273,6 +276,13 @@ function renderStep() {
     viewer.classList.remove("is-revealing");
   }
   stepImage.alt = step.alt;
+  const detailButton = document.getElementById("landmarkDetailButton");
+  detailButton.hidden = !step.detailImage;
+  if (step.detailImage) {
+    detailButton.querySelector("img").src = step.detailImage;
+    detailButton.querySelector("span").textContent = step.detailLabel + " ↗";
+    detailButton.setAttribute("aria-label", "Увеличить ориентир: " + step.detailLabel);
+  }
   stepImage.setAttribute("aria-label", "Открыть крупный фото для шага: " + step.shortTitle);
   titleBlock.hidden = false;
   stepTitle.textContent = step.title;
@@ -332,6 +342,7 @@ function renderStep() {
 
 function restartRoute() {
   currentStepIndex = 0;
+  saveToStorage(CosmosRoutes.progressKey(activeRouteId), { stepId: steps[0].id, complete: false });
   renderStep();
 }
 
@@ -384,8 +395,7 @@ function selectRoute(id) {
   showScreen("intro");
   renderStep();
   // Rendering a resumed final landmark must not erase completed status.
-  restoredComplete = saved?.complete === true;
-  if (restoredComplete) saveToStorage(CosmosRoutes.progressKey(id), saved);
+  restoredComplete = saved?.complete === true && steps.some(item => item.id === saved.stepId);
   updateIntroState();
   document.getElementById("introTitle").focus({ preventScroll: true });
 }
@@ -416,10 +426,10 @@ function showCompletion() {
 
 function updateOfflineLabels(status = {}) {
   const localFile = window.location.protocol === "file:";
-  const text = localFile ? "Локальный запуск · фото и аудио из папки проекта" : offlineReady
-    ? "Оба маршрута, фото и аудио сохранены · доступны без сети"
+  const text = localFile ? "Локальный запуск · ресурсы из папки проекта" : offlineReady
+    ? "Оба маршрута и фото сохранены · новая озвучка ожидается"
     : status.failed ? "Загрузка прервана · подключитесь к сети и повторите"
-    : "Сохраняем оба маршрута, фото и аудио…";
+    : "Сохраняем маршруты, фото и доступные записи…";
   document.querySelectorAll(".intro-footnote, .route-panel__offline").forEach(element => {
     element.textContent = text;
   });
@@ -430,6 +440,25 @@ function updateOfflineLabels(status = {}) {
 }
 
 function initRouteSelection() {
+  const detail = document.createElement("button");
+  detail.type = "button";
+  detail.id = "landmarkDetailButton";
+  detail.className = "landmark-detail";
+  detail.hidden = true;
+  detail.setAttribute("aria-haspopup", "dialog");
+  detail.innerHTML = '<img alt=""><span></span>';
+  document.querySelector(".stage__frame").appendChild(detail);
+  detail.addEventListener("click", () => {
+    openModal();
+    modalImage.src = steps[currentStepIndex].detailImage;
+    modalImage.alt = steps[currentStepIndex].detailLabel + " — увеличенный фрагмент исходной фотографии";
+  });
+  const audioStatus = document.createElement("p");
+  audioStatus.id = "guideAudioStatus";
+  audioStatus.className = "guide-audio-status";
+  audioStatus.setAttribute("role", "status");
+  audioStatus.hidden = true;
+  document.querySelector(".details").appendChild(audioStatus);
   const completion = document.createElement("section");
   completion.id = "completionScreen";
   completion.className = "screen screen--completion";
@@ -478,7 +507,7 @@ function initRouteSelection() {
   });
   const offline = document.createElement("div");
   offline.className = "offline-status";
-  offline.innerHTML = '<p id="offlineStatus" role="status">Сохраняем оба маршрута, фото и аудио…</p><button id="offlineRetry" type="button" class="button button--text">Сохранить для работы без сети</button>';
+  offline.innerHTML = '<p id="offlineStatus" role="status">Сохраняем маршруты, фото и доступные записи…</p><button id="offlineRetry" type="button" class="button button--text">Сохранить для работы без сети</button>';
   document.getElementById("selectionScreen").appendChild(offline);
   document.getElementById("offlineRetry").addEventListener("click", requestBackgroundWarmUp);
   document.getElementById("introTitle").tabIndex = -1;
@@ -491,7 +520,7 @@ function setNetworkBannerState(isOnline) {
     return;
   }
   networkBannerText.textContent = offlineReady
-    ? "Без сети · оба маршрута, фото и аудио сохранены."
+    ? "Без сети · оба маршрута и фото сохранены. Новая озвучка ожидается."
     : "Нет сети. Полная офлайн-загрузка ещё не подтверждена.";
   networkBanner.hidden = false;
 }
@@ -613,8 +642,7 @@ function initEventListeners() {
   });
 
   startOverButton.addEventListener("click", () => {
-    currentStepIndex = 0;
-    renderStep();
+    restartRoute();
     updateIntroState();
   });
 
@@ -742,7 +770,7 @@ function initEventListeners() {
 // (открытие index.html напрямую по file:// или офлайн-первый запуск) —
 // берёт встроенную копию из data/route.js (window.ROUTE_DATA).
 async function loadRouteData() {
-  const inline = window.ROUTE_DATA?.schemaVersion === 2 ? window.ROUTE_DATA : null;
+  const inline = window.ROUTE_DATA?.schemaVersion === 2 && window.ROUTE_DATA.releaseId === APP_RELEASE ? window.ROUTE_DATA : null;
   // При открытии по file:// браузер блокирует fetch локальных файлов — сразу берём встроенную копию.
   if (window.location.protocol === "file:" && inline) {
     console.info("[main] запуск без сервера — использую встроенные данные data/route.js");
@@ -752,7 +780,7 @@ async function loadRouteData() {
     const res = await fetch("./data/route.json", { cache: "no-cache" });
     if (!res.ok) throw new Error("route.json: HTTP " + res.status);
     const data = await res.json();
-    if (data.schemaVersion !== 2) throw new Error("Outdated route catalog");
+    if (data.schemaVersion !== 2 || data.releaseId !== APP_RELEASE) throw new Error("Mismatched route release");
     return data;
   } catch (firstError) {
     // Один повтор: помогает на нестабильном мобильном соединении.
@@ -760,7 +788,7 @@ async function loadRouteData() {
       const retry = await fetch("./data/route.json", { cache: "reload" });
       if (retry.ok) {
         const data = await retry.json();
-        if (data.schemaVersion === 2) return data;
+        if (data.schemaVersion === 2 && data.releaseId === APP_RELEASE) return data;
       }
     } catch (retryError) { /* офлайн — уходим во встроенную копию */ }
     if (inline) {
@@ -833,7 +861,6 @@ function showBootError() {
    ══════════════════════════════════════════════════ */
 let guideVoiceEnabled = false;
 let guideSpeechSequence = 0;
-let guideFallbackStartedSequence = -1;
 const guideAudioPlayer = new Audio();
 guideAudioPlayer.preload = 'auto';
 const guideStepCounter = document.getElementById('guideStepCounter');
@@ -901,37 +928,23 @@ function setGuideAudioState() {
   guideAudioButton.setAttribute('aria-label', guideVoiceEnabled ? 'Выключить голосовые подсказки' : 'Включить голосовые подсказки');
   guideAudioButton.title = guideVoiceEnabled ? 'Аудиогид включён' : 'Включить аудиогид';
 }
-function speakGuideFallback(sequence) {
-  if (guideFallbackStartedSequence === sequence || !guideVoiceEnabled || sequence !== guideSpeechSequence) return;
-  guideFallbackStartedSequence = sequence;
-  if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance === 'undefined') {
-    guideAudioButton.title = 'Запись не загружена. Проверьте файлы assets/audio/';
-    return;
-  }
-  const step = steps[currentStepIndex];
-   const speech = new SpeechSynthesisUtterance(step.narration || `${step.title}. ${step.action}`.replace(/GREEN 5/gi, "Грин пять"));
-  speech.lang = 'ru-RU';
-  speech.rate = .90;
-  speech.pitch = 1;
-  try {
-    const voices = window.speechSynthesis.getVoices();
-    const voice = voices.find(v => v.lang.toLowerCase() === 'ru-ru') || voices.find(v => v.lang.toLowerCase().startsWith('ru'));
-    if (voice) speech.voice = voice;
-    if (sequence === guideSpeechSequence) {
-      guideAudioButton.title = 'MP3 недоступен — используется голос браузера';
-      window.speechSynthesis.speak(speech);
-    }
-  } catch (error) { console.warn('[guide] Запасной голос недоступен:', error); }
+function setAudioFeedback(text) {
+  const status = document.getElementById("guideAudioStatus");
+  if (status) { status.textContent = text; status.hidden = !text; }
 }
 function speakGuideStep() {
   stopGuideVoice();
   if (!guideVoiceEnabled || !steps.length) return;
   const sequence = guideSpeechSequence;
   const audioPath = steps[currentStepIndex].audio;
+  if (!audioPath) {
+    setAudioFeedback("Озвучка этого шага ожидается от владельца.");
+    guideAudioButton.title = "Запись пока недоступна · используйте текст";
+    return;
+  }
   guideAudioPlayer.onerror = () => {
     if (sequence !== guideSpeechSequence) return;
-    console.warn('[guide] ElevenLabs MP3 не загрузился:', audioPath);
-    speakGuideFallback(sequence);
+    setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
   };
   guideAudioPlayer.src = audioPath;
   guideAudioPlayer.load();
@@ -946,8 +959,7 @@ function speakGuideStep() {
         guideAudioButton.title = 'Нажмите ещё раз для запуска аудио';
         return;
       }
-      console.warn('[guide] Невозможно воспроизвести MP3:', error);
-      speakGuideFallback(sequence);
+      setAudioFeedback("Запись недоступна. Следуйте текстовой инструкции.");
     });
   }
 }

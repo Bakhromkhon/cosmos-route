@@ -1,4 +1,4 @@
-"""Build route catalog, optimized original photographs and offline narration.
+"""Build route catalog and optimized original photographs. Never generate audio.
 
 Run once with --photos ~/Downloads; subsequent runs keep the catalog.
 No generative image editing: only resize/compress and navigation annotations.
@@ -6,8 +6,7 @@ No generative image editing: only resize/compress and navigation annotations.
 import argparse
 import copy
 import json
-import subprocess
-import tempfile
+import math
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,15 +100,32 @@ def photos(source):
         if n in (5368, 5374):
             draw = ImageDraw.Draw(original)
             w, h = original.size
-            coords = [(0.36, .72), (.59, .72), (.59, .65), (.70, .76),
-                      (.59, .87), (.59, .80), (.36, .80)]
-            polygon = [(int(x*w), int(y*h)) for x, y in coords]
-            draw.polygon(polygon, fill="#edce8c", outline="#173d40", width=max(3, w//400))
+            points = [(.32, .83), (.40, .83), (.50, .65)] if n == 5368 else [(.35, .83), (.49, .83), (.60, .66)]
+            points = [(int(x*w), int(y*h)) for x, y in points]
+            stroke = max(8, round(w*.012))
+            draw.line(points, fill="#173d40", width=stroke+max(4, w//300), joint="curve")
+            draw.line(points, fill="#edce8c", width=stroke, joint="curve")
+            (x0,y0),(x1,y1) = points[-2:]
+            angle = math.atan2(y1-y0, x1-x0)
+            length = w*.052
+            head = [(x1,y1)] + [(x1-length*math.cos(angle+a), y1-length*math.sin(angle+a)) for a in (-.48,.48)]
+            draw.polygon(head, fill="#edce8c", outline="#173d40", width=max(3,w//450))
         if n == 5371:
             draw = ImageDraw.Draw(original)
             w, h = original.size
             draw.ellipse((int(.406*w), int(.524*h), int(.448*w), int(.581*h)),
                          outline="#efca78", width=max(4, w//300))
+        if n == 5377:
+            draw = ImageDraw.Draw(original)
+            w, h = original.size
+            draw.rounded_rectangle((int(.602*w),int(.287*h),int(.643*w),int(.340*h)),
+                                   radius=max(4,w//500), outline="#efca78", width=max(4,w//400))
+        if n in (5371, 5377):
+            w, h = original.size
+            box = (.385,.44,.505,.65) if n == 5371 else (.58,.265,.68,.39)
+            detail = original.crop(tuple(round(v*(w if i%2==0 else h)) for i,v in enumerate(box)))
+            detail = detail.resize((600, round(600*detail.height/detail.width)), Image.Resampling.LANCZOS)
+            detail.save(dest/f"IMG_{n}-detail.webp", quality=90, method=6)
         for width in (1000, 1400):
             image = original.copy()
             image.thumbnail((width, round(width * original.height / original.width)))
@@ -119,26 +135,9 @@ def photos(source):
         original.save(dest / f"IMG_{n}.jpg", quality=86, optimize=True)
 
 
-def audio(catalog):
-    entries = list(catalog["stepLibrary"].values())
-    entries += [x["overrides"] for r in catalog["routes"] for x in r["steps"] if isinstance(x, dict)]
-    for step in entries:
-        if not step.get("narration"):
-            continue
-        dest = ROOT / step["audio"].removeprefix("./")
-        if dest.exists():
-            continue
-        with tempfile.TemporaryDirectory(prefix="cosmos-audio-") as directory:
-            raw = Path(directory) / "voice.aiff"
-            subprocess.run(["say", "-v", "Milena", "-r", "155", "-o", str(raw), step["narration"]], check=True)
-            subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(raw),
-                            "-codec:a", "libmp3lame", "-b:a", "96k", "-ar", "44100", str(dest)], check=True)
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--photos", type=Path)
-    parser.add_argument("--audio", action="store_true")
     args = parser.parse_args()
     data = build_catalog()
     text = json.dumps(data, ensure_ascii=False, indent=2)
@@ -146,5 +145,3 @@ if __name__ == "__main__":
     (ROOT / "data/route.js").write_text("// Generated from route.json. Do not edit separately.\nwindow.ROUTE_DATA = " + text + ";\n")
     if args.photos:
         photos(args.photos)
-    if args.audio:
-        audio(data)

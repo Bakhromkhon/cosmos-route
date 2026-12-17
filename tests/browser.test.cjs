@@ -71,6 +71,9 @@ async function noOverflow(page, label) {
       }
       assert(await page.locator("#completionScreen").isVisible());
       assert.equal(await page.locator("#completionDestination").textContent(), "GREEN 5");
+      await page.locator("#backToLandmark").click();
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(CosmosRoutes.progressKey(activeRouteId))).complete),true);
+      await page.locator("#nextButton").click();
       await noOverflow(page, "completion");
       if (width === 390 && engine === chromium) await page.screenshot({path:`${output}/finish-green-5.png`});
       await page.locator("#completionScreen [data-route-home]").click();
@@ -111,13 +114,14 @@ async function noOverflow(page, label) {
     assert.equal(await page.evaluate(() => steps[currentStepIndex].audio), "./assets/audio/step-08.mp3");
     await page.locator(".route-panel [data-route-home]").click();
     await start(page,"banquet-green-5");
-    await page.evaluate(() => { currentStepIndex=2; renderStep(); });
-    await page.evaluate(() => { guideVoiceEnabled=true; speakGuideStep(); });
+    await page.evaluate(() => { currentStepIndex=0; renderStep(); guideVoiceEnabled=true; speakGuideStep(); });
     await page.waitForFunction(() => guideAudioPlayer.readyState >= 2);
-    assert((await page.evaluate(() => guideAudioPlayer.src)).includes("banquet-security.mp3"));
-    await page.evaluate(() => { moveToStep(1); guideVoiceEnabled=false; stopGuideVoice(); });
+    assert((await page.evaluate(() => guideAudioPlayer.src)).includes("step-01.mp3"));
+    await page.evaluate(() => { currentStepIndex=2; renderStep(); });
     assert(await page.evaluate(() => guideAudioPlayer.paused));
-    await page.waitForFunction(() => offlineReady, {timeout:60000});
+    assert((await page.locator("#guideAudioStatus").textContent()).includes("ожидается"));
+    await page.evaluate(() => { guideVoiceEnabled=false; stopGuideVoice(); });
+    await page.waitForFunction(() => offlineReady, null, {timeout:60000});
     await context.setOffline(true);
     await page.reload();
     await ready(page);
@@ -126,17 +130,25 @@ async function noOverflow(page, label) {
       await page.evaluate(i => { currentStepIndex=i; renderStep(); },i);
       await photo(page);
       const code = await page.evaluate(async () => {
+        if (!steps[currentStepIndex].audio) return null;
         const res = await fetch(steps[currentStepIndex].audio, {headers:{Range:"bytes=0-127"}});
         return [res.status,(await res.arrayBuffer()).byteLength];
       });
-      assert.deepEqual(code,[206,128]);
+      if (code) assert.deepEqual(code,[206,128]);
+      if ([12,18].includes(i)) {
+        await page.locator("#landmarkDetailButton").click();
+        assert(await page.locator("#imageModal").isVisible());
+        await page.waitForFunction(() => modalImage.complete && modalImage.naturalWidth > 1);
+        await page.locator("#closeModalButton").click();
+      }
     }
     await page.locator(".route-panel [data-route-home]").click();
     await start(page,"swedish-line");
     for (let i=0;i<11;i++) {
       await page.evaluate(i => { currentStepIndex=i; renderStep(); },i);
       await photo(page);
-      assert.equal(await page.evaluate(async () => (await fetch(steps[currentStepIndex].audio)).status),200);
+      assert.equal(await page.evaluate(async () => steps[currentStepIndex].audio
+        ? (await fetch(steps[currentStepIndex].audio)).status : "pending"), [3,4].includes(i) ? "pending" : 200);
     }
     results.push({engine:engine.name(),desktop:true,migration:true,offline:true,audioRange:true,passed:true});
     await browser.close();
