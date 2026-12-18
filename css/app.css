@@ -1384,3 +1384,35 @@ body.guide-active .guide-audio-status { color: #eac98f; flex-shrink: 0; }
 @media (prefers-reduced-motion: reduce) {
   .screen--completion.is-active .completion-icon { animation: none; }
 }
+
+/* Staff support: compact contact in the main and photo guide headers. */
+.app-header { gap: 12px; }
+.app-header__meta { margin-left: auto; min-width: 0; }
+.header-help {
+  display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center;
+  min-height: 44px; gap: 7px; padding: 0 12px; border: 1px solid #d5e4e3;
+  border-radius: 12px; background: #fff; color: var(--forest);
+  text-decoration: none; font-size: .75rem; font-weight: 750; white-space: nowrap;
+}
+.header-help svg { width: 18px; height: 18px; fill: none; stroke: var(--teal); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.header-help:hover { background: #eef6f7; border-color: #b9d3d6; }
+.header-help:focus-visible, .help-contact-link:focus-visible { outline: 3px solid var(--teal); outline-offset: 2px; }
+.help-contact-link { color: var(--forest); font-size: .76rem; font-weight: 750; line-height: 1.4; text-underline-offset: 3px; }
+.guide-help { text-decoration: none; }
+@media (max-width: 900px) {
+  .app-header { padding-inline: 12px; }
+}
+@media (max-width: 600px) {
+  .app-header__meta { display: none; }
+}
+@media (max-width: 760px) {
+  .guide-help { color: #eac98f; }
+}
+@media (max-width: 360px) {
+  body.guide-active .guide-topbar__main { gap: 5px; }
+  body.guide-active .guide-wordmark { font-size: 13px; letter-spacing: .10em; }
+  body.guide-active .guide-wordmark small { letter-spacing: .17em; }
+  body.guide-active .guide-topbar__controls { gap: 4px; }
+  body.guide-active .guide-icon-btn { width: 38px; flex-basis: 38px; height: 44px; }
+  body.guide-active .guide-step-counter { font-size: 14px; }
+}
