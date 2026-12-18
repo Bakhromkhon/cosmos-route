@@ -32,7 +32,7 @@ const results=[];
     missing=false;
     await page.locator("#offlineRetry").click();
     await page.waitForFunction(()=>offlineReady,null,{timeout:60000});
-    assert((await page.locator("#offlineStatus").textContent()).includes("аудио Stanislav"));
+    assert((await page.locator("#offlineStatus").textContent()).includes("фото и аудио сохранены"));
     await page.context().setOffline(true);
     await page.reload();
     await page.waitForFunction(()=>document.body.classList.contains("is-ready"));
