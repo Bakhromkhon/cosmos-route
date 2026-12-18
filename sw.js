@@ -1,13 +1,13 @@
 // Release-pinned shell. Updating the server never mutates an installed generation.
-const RELEASE_ID = '75';
+const RELEASE_ID = '76';
 const CACHE_VERSION = `cosmos-route-v${RELEASE_ID}`;
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const IMAGE_CACHE = `${CACHE_VERSION}-images`;
 const MEDIA_CACHE = `${CACHE_VERSION}-media`;
 const SHELL_ASSETS = [
   './', './index.html', './manifest.webmanifest.json',
-  './css/app.css?v=75', './js/routes.js?v=75', './js/main.js?v=75',
-  './data/route.js?v=75', './data/route.json',
+  './css/app.css?v=76', './js/routes.js?v=76', './js/main.js?v=76',
+  './data/route.js?v=76', './data/route.json',
   './icons/icon.svg', './icons/icon-maskable.svg', './icons/icon-192.png',
   './icons/icon-512.png', './icons/apple-touch-icon.png',
   './assets/fonts/manrope-normal-cyrillic.woff2',
