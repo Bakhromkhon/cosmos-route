@@ -10,8 +10,19 @@ async function ready(page) {
   await page.waitForFunction(() => document.body.classList.contains("is-ready"));
   await page.locator("#cosmosSplash").waitFor({state:"hidden"});
 }
+async function checkHelp(page, selector) {
+  const link = page.locator(selector);
+  assert(await link.isVisible(), `missing support link ${selector}`);
+  assert.equal(await link.getAttribute("href"), "https://t.me/Pinterest_mb");
+  assert.equal(await link.getAttribute("target"), "_blank");
+  const box = await link.boundingBox();
+  const width = await page.evaluate(() => innerWidth);
+  assert(box && box.x >= 0 && box.x + box.width <= width + 1, "support link fits viewport");
+  assert(!/stanislav|станислав/i.test(await page.locator("body").innerText()), "narrator name must not be visible");
+}
 async function start(page, id) {
   await page.locator(`[data-route-id="${id}"]`).click();
+  await checkHelp(page, ".header-help");
   for (const label of await page.locator(".check-card").all()) {
     if (!(await label.locator("input").isChecked())) await label.click();
   }
@@ -46,15 +57,19 @@ async function noOverflow(page, label) {
       await page.goto(url);
       await ready(page);
       await noOverflow(page, "selection");
+      await checkHelp(page, ".header-help");
+      assert.equal(await page.locator("#selectionScreen [data-guide-audio]").textContent(), "Включить аудиогид");
       if (width === 390 && engine === chromium) {
         await page.screenshot({path:`${output}/start-390.png`});
       }
       await start(page, "banquet-green-5");
+      await checkHelp(page, ".guide-help");
       for (let i=0; i<19; i++) {
         await photo(page);
         assert.equal(await page.locator("#stepTitle").textContent(),
           await page.evaluate(() => steps[currentStepIndex].title));
         await noOverflow(page, `banquet ${i+1}`);
+        await checkHelp(page, ".guide-help");
         const bounds = await page.evaluate(() => {
           const image = stepImage.getBoundingClientRect();
           const frame = stepImage.closest(".stage__frame").getBoundingClientRect();
@@ -75,9 +90,11 @@ async function noOverflow(page, label) {
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem(CosmosRoutes.progressKey(activeRouteId))).complete),true);
       await page.locator("#nextButton").click();
       await noOverflow(page, "completion");
+      await checkHelp(page, ".header-help");
       if (width === 390 && engine === chromium) await page.screenshot({path:`${output}/finish-green-5.png`});
       await page.locator("#completionScreen [data-route-home]").click();
       await start(page, "swedish-line");
+      await checkHelp(page, ".guide-help");
       assert.equal(await page.locator("#guideStepCounter").innerText(), "01 / 11");
       await page.locator("#nextButton").click();
       await page.locator("#nextButton").click();
@@ -110,6 +127,10 @@ async function noOverflow(page, label) {
     await start(page,"swedish-line");
     assert.equal(await page.evaluate(() => steps[currentStepIndex].id), "swedish-lift");
     await noOverflow(page,"desktop nav");
+    await checkHelp(page, ".header-help");
+    await page.locator("#helpTriggerButton").click();
+    await checkHelp(page, ".help-contact-link");
+    await page.locator("#helpTriggerButton").click();
     // New audio must map by landmark, never by shifted screen number.
     assert.equal(await page.evaluate(() => steps[currentStepIndex].audio), "./assets/audio/step-08.mp3");
     await page.locator(".route-panel [data-route-home]").click();

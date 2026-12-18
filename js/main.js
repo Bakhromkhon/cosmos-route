@@ -3,7 +3,7 @@ const STORAGE_KEYS = {
   checks: "green-route-intro-checks",
   screen: "cosmos-route-current-screen"
 };
-const APP_RELEASE = "75";
+const APP_RELEASE = "76";
 
 let steps = [];
 let routeObject = null;
@@ -431,7 +431,7 @@ function showCompletion() {
 function updateOfflineLabels(status = {}) {
   const localFile = window.location.protocol === "file:";
   const text = localFile ? "Локальный запуск · ресурсы из папки проекта" : offlineReady
-    ? "Оба маршрута, фото и аудио Stanislav сохранены · доступны без сети"
+    ? "Оба маршрута, фото и аудио сохранены · доступны без сети"
     : status.failed ? "Загрузка прервана · подключитесь к сети и повторите"
     : "Сохраняем маршруты, фото и доступные записи…";
   document.querySelectorAll(".intro-footnote, .route-panel__offline").forEach(element => {
@@ -478,7 +478,7 @@ function initRouteSelection() {
       <p id="completionPurpose"></p>
       <p id="completionInstruction"></p>
       <strong>Хорошей смены!</strong>
-      <button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид Stanislav</button>
+      <button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид</button>
       <p class="guide-audio-status" data-audio-feedback role="status" hidden></p>
       <div class="completion-actions"><button type="button" class="route-home-button" data-route-home>Выбрать направление</button>
       <button type="button" class="button button--text" id="backToLandmark">Вернуться к фотографии</button></div>
@@ -486,7 +486,7 @@ function initRouteSelection() {
   document.querySelector("main").appendChild(completion);
   const selectionAudio = document.createElement("div");
   selectionAudio.className = "screen-audio";
-  selectionAudio.innerHTML = '<button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид Stanislav</button><p class="guide-audio-status" data-audio-feedback role="status" hidden></p>';
+  selectionAudio.innerHTML = '<button type="button" class="button button--text screen-audio-button" data-guide-audio aria-pressed="false">Включить аудиогид</button><p class="guide-audio-status" data-audio-feedback role="status" hidden></p>';
   document.querySelector(".selection-heading").appendChild(selectionAudio);
   document.getElementById("backToLandmark").addEventListener("click", () => {
     showScreen("nav");
@@ -508,7 +508,7 @@ function initRouteSelection() {
   routeAudio.className = "route-home-button";
   routeAudio.dataset.guideAudio = "";
   routeAudio.setAttribute("aria-pressed", "false");
-  routeAudio.textContent = "Включить аудиогид Stanislav";
+  routeAudio.textContent = "Включить аудиогид";
   document.querySelector(".route-panel__head").appendChild(routeAudio);
   const homeIcon = document.createElement("button");
   homeIcon.type = "button";
@@ -952,7 +952,7 @@ function setGuideAudioState() {
   guideAudioButton.title = guideVoiceEnabled ? 'Аудиогид включён' : 'Включить аудиогид';
   document.querySelectorAll("[data-guide-audio]").forEach(button => {
     button.setAttribute("aria-pressed", String(guideVoiceEnabled));
-    button.textContent = guideVoiceEnabled ? "Выключить аудиогид Stanislav" : "Включить аудиогид Stanislav";
+    button.textContent = guideVoiceEnabled ? "Выключить аудиогид" : "Включить аудиогид";
   });
 }
 function setAudioFeedback(text) {
